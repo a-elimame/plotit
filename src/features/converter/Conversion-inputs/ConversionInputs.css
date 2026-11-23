@@ -1,76 +1,97 @@
-*{
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
-.Conversion-inputs{
-    width: 800px;
-    height: 300px;
-display: flex;
-flex-direction: row;
-justify-content: center;
-align-items: center;
-
-gap: 30px;
-padding-top: 0;
-
-
-}
-
-.inputValue{
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    
-    position: relative;
-}
-.inputValue span{
-    position: absolute;
-    right: 1px;
-    color: #0b4b15;
-    font-size: 15pt;
+.Conversion-inputs {
+  width: 100%;
+  height: 180px;
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  background-color: #f5f7f5;
+  border: 1px solid #e2e9e2;
+  border-radius: 14px;
+  padding: 20px;
+  gap: 20px;
 }
 
-.conversionInput{
-width: 300px;
-height: 150px;
+.inputValue {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
 
-border-radius: 10px;
-background: transparent;
-font-size: 10pt;
-
-
-padding: 10px;
-margin: 2px;
-border: 1px solid #e1e3e1;
-
+  position: relative;
+}
+.inputValue span {
+  position: absolute;
+  right: 1px;
+  color: #76c573;
+  font-size: 16px;
+  font-weight: 600;
 }
 
+.conversionInput {
+  width: 300px;
+  height: 150px;
 
-.Conversion-inputs p{
-    font-size: 30pt;
-    
-    
+  border-radius: 12px;
+  background-color: #ffffff;
+  font-size: 10pt;
+
+  padding: 16px;
+  margin: 2px;
+  border: 1px solid #e2e9e2;
 }
 
-.Conversion-inputs input{
-    
-    height: 100px;
-    border: none;
-    background: transparent;
-    font-size: 30pt;
-    width: 80%;
-    white-space: nowrap;
-    overflow-x: auto;
-    color: #0b4b15;
-    
-    
+.Conversion-inputs p {
+  font-size: 28px;
+  font-weight: 500;
+  color: #78847b;
 }
-.Conversion-inputs label{
-    color: #475569;
+
+.Conversion-inputs input {
+  height: 100px;
+  border: none;
+  background: transparent;
+  font-size: 32px;
+  font-weight: 600;
+  width: 80%;
+  white-space: nowrap;
+  overflow-x: auto;
+  color: #26332c;
 }
-.Conversion-inputs input:focus{
-    outline: none;
-    box-shadow: none;
+.Conversion-inputs label {
+  color: #475569;
+}
+.Conversion-inputs input:focus {
+  outline: none;
+  box-shadow: none;
+}
+.conversionInput:focus-within {
+  border-color: #76c573;
+  box-shadow: 0 0 0 3px rgba(118, 197, 115, 0.12);
+}
+.conversionInput:hover {
+  border-color: #c5dcc4;
+  transition: boder-color 0.2s ease;
+}
+.conversionInput label {
+  display: block;
+  color: #78847b;
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 12px;
+}
+
+.Conversion-inputs input::-webkit-inner-spin-button,
+.Conversion-inputs input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.Conversion-inputs input[type="number"] {
+  appearance: textfield;
+  -moz-appearance: textfield;
 }

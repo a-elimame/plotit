@@ -1,71 +1,76 @@
-*{
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
-.Unit-selector{
-    display: flex;
-    flex-direction: row;
-    width: 800px;
-
-
-    
-    justify-content: center;
-    align-items: center;
-    gap: 20px;
-    
+.Unit-selector {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  margin-top: 20px;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
 }
-.From-unit{
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
+.From-unit {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
-.to-unit{
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
+.to-unit {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
-.Unit-selector select{
-    width: 300px;
-    height: 60px;
-    padding: 10px;
-   border: 1px solid #abbfae;
-   border-radius: 10px;
-   background-color: #fff;
+.Unit-selector select {
+  width: 300px;
+  height: 60px;
+  padding: 10px 14px;
+  border: 1px solid #e2e9e2;
+  border-radius: 10px;
+  background-color: #ffffff;
+  color: #26332c;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
-.Unit-selector select:focus{
-    
-    box-shadow: 0 0 6px #c4cac5;
-     border: 2px solid #a0d0b9;
-     outline: none;
-}
-
-
-
-.swap-butt{
-    width: 50px;
-    height: 50px;
-    border-radius: 50%;
-    border: none;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    margin-top: 30px; 
-    transition: transform 0.2s ease;  
-    background-color: #65D6A0;
+.Unit-selector select:focus {
+  border-color: #76c573;
+  box-shadow: 0 0 0 3px rgba(118, 197, 115, 0.12);
+  outline: none;
 }
 
-.arrow-du{
-   color: #fff;
-   
+.swap-butt {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  border: none;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 30px;
+  transition: transform 0.2s ease;
+  background-color: #76c573;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease;
 }
 
-.swap-butt:hover{
-    transform:rotate(180deg);
+.arrow-du {
+  color: #ffffff;
+  width: 20px;
+  height: 20px;
 }
-.From-unit label{
-    color: #525252;
+
+.swap-butt:hover {
+  background-color: #65b562;
+  transform: rotate(180deg);
+  box-shadow: 0 4px 10px rgba(101, 181, 98, 0.25);
 }
-.to-unit label{
-    color: #525252;
+.Unit-selector label {
+  color: #78847b;
+  font-size: 14px;
+  font-weight: 500;
 }

@@ -50,7 +50,7 @@
     "type": "Length",
     "system": "SI",
     "base_unit": false,
-    "conversion": 1e-06,
+    "conversion": 1e-6,
     "conversion_exact": "0.000001"
   },
   {
@@ -59,7 +59,7 @@
     "type": "Length",
     "system": "SI",
     "base_unit": false,
-    "conversion": 1e-09,
+    "conversion": 1e-9,
     "conversion_exact": "0.000000001"
   },
   {
@@ -158,7 +158,7 @@
     "type": "Area",
     "system": "SI",
     "base_unit": false,
-    "conversion": 1e-06,
+    "conversion": 1e-6,
     "conversion_exact": "0.000001"
   },
   {
@@ -248,7 +248,7 @@
     "type": "Volume",
     "system": "SI",
     "base_unit": false,
-    "conversion": 1e-06,
+    "conversion": 1e-6,
     "conversion_exact": "0.000001"
   },
   {
@@ -257,7 +257,7 @@
     "type": "Volume",
     "system": "SI",
     "base_unit": false,
-    "conversion": 1e-09,
+    "conversion": 1e-9,
     "conversion_exact": "0.000000001"
   },
   {
@@ -275,12 +275,12 @@
     "type": "Volume",
     "system": "Metric",
     "base_unit": false,
-    "conversion": 1e-06,
+    "conversion": 1e-6,
     "conversion_exact": "0.000001"
   },
   {
     "name": "US gallon",
-    "symbol": "US gal",
+    "symbol": "gal",
     "type": "Volume",
     "system": "US customary (liquid)",
     "base_unit": false,
@@ -307,7 +307,7 @@
   },
   {
     "name": "US cup",
-    "symbol": "US cup",
+    "symbol": "cup",
     "type": "Volume",
     "system": "US customary (liquid)",
     "base_unit": false,
@@ -320,7 +320,7 @@
     "type": "Volume",
     "system": "US customary (liquid)",
     "base_unit": false,
-    "conversion": 2.95735295625e-05,
+    "conversion": 2.95735295625e-5,
     "conversion_exact": "0.0000295735295625"
   },
   {
@@ -329,7 +329,7 @@
     "type": "Volume",
     "system": "US customary (liquid)",
     "base_unit": false,
-    "conversion": 1.478676478125e-05,
+    "conversion": 1.478676478125e-5,
     "conversion_exact": "0.00001478676478125"
   },
   {
@@ -338,7 +338,7 @@
     "type": "Volume",
     "system": "US customary (liquid)",
     "base_unit": false,
-    "conversion": 4.92892159375e-06,
+    "conversion": 4.92892159375e-6,
     "conversion_exact": "0.00000492892159375"
   },
   {
@@ -356,7 +356,7 @@
     "type": "Volume",
     "system": "Imperial / US customary",
     "base_unit": false,
-    "conversion": 1.6387064e-05,
+    "conversion": 1.6387064e-5,
     "conversion_exact": "0.000016387064"
   },
   {
@@ -392,7 +392,7 @@
     "type": "Volume",
     "system": "Imperial",
     "base_unit": false,
-    "conversion": 2.84130625e-05,
+    "conversion": 2.84130625e-5,
     "conversion_exact": "0.0000284130625"
   },
   {
@@ -428,7 +428,7 @@
     "type": "Mass",
     "system": "SI",
     "base_unit": false,
-    "conversion": 1e-06,
+    "conversion": 1e-6,
     "conversion_exact": "0.000001"
   },
   {
@@ -437,7 +437,7 @@
     "type": "Mass",
     "system": "SI",
     "base_unit": false,
-    "conversion": 1e-09,
+    "conversion": 1e-9,
     "conversion_exact": "0.000000001"
   },
   {
@@ -455,7 +455,7 @@
     "type": "Mass",
     "system": "Imperial / US customary",
     "base_unit": false,
-    "conversion": 6.479891e-05,
+    "conversion": 6.479891e-5,
     "conversion_exact": "0.00006479891"
   },
   {
@@ -527,7 +527,7 @@
     "type": "Time",
     "system": "SI",
     "base_unit": false,
-    "conversion": 1e-06,
+    "conversion": 1e-6,
     "conversion_exact": "0.000001"
   },
   {
@@ -536,7 +536,7 @@
     "type": "Time",
     "system": "SI",
     "base_unit": false,
-    "conversion": 1e-09,
+    "conversion": 1e-9,
     "conversion_exact": "0.000000001"
   },
   {
@@ -568,7 +568,7 @@
   },
   {
     "name": "Week",
-    "symbol": "wk",
+    "symbol": "week",
     "type": "Time",
     "system": "Non-SI",
     "base_unit": false,
@@ -945,7 +945,7 @@
   },
   {
     "name": "Kilobyte",
-    "symbol": "kB",
+    "symbol": "KB",
     "type": "Digital storage",
     "system": "SI (decimal)",
     "base_unit": false,

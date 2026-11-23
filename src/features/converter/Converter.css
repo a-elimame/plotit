@@ -1,86 +1,141 @@
-*{
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
-.Converter-border{
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    
-    border: none;
-    background-color: #fff;
-    width: 100%;
-    min-height: 90vh;
-    background-image: url('../../assets/hero.svg');
-    background-position: center ;
-    background-repeat: no-repeat;
-    background-size: cover;
-    background-position-y: -150px ;
+.Converter-border {
+  display: flex;
+  align-items: center;
+  justify-content: center;
 
-
-    }
-
-
-.Converter-box{
-    width: 1200px;
-    height: 800px;
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: center;
-    border: 1px solid #d2dad3;
-    border-radius: 15px;
-    background-color: #fff;
-    padding: 10px;
-    gap: 10px;
-    
-    box-shadow: 0 0 6px #dedddd;
-
-}
-.value-conversion{
-    display: block;
-    justify-content: center;
-    align-items: center;
-    height: 500px;
-    width: 800px;
-    border:1px solid #e1e3e1;
-    margin-bottom: 90px;
-    margin-top: 60px;
-    border-radius: 20px;
-    
- 
-    
-}
-.value-conversion h3{
-    color: #475569;
-    padding-left: 50px;
-    padding-top: 10px;
+  border: none;
+  background-color: #fff;
+  width: 100%;
+  min-height: 90vh;
+  background-image: url("../../assets/hero.svg");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position-y: -150px;
 }
 
-.category-units{
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
+.Converter-box {
+  width: 1200px;
+  height: 800px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #e2e9e2;
+  border-radius: 20px;
+  background-color: #ffffff;
+  padding: 10px;
+  gap: 10px;
+
+  box-shadow: 0 8px 30px rgba(25, 45, 35, 0.07);
 }
-.category-units div{
-    margin-top: 0;
-    margin-bottom: 40px;
+.value-conversion {
+  display: block;
+  justify-content: center;
+  align-items: center;
+  height: 600px;
+  width: 800px;
+  border: 1px solid #e2e9e2;
+
+  margin-top: 60px;
+  border-radius: 16px;
+  box-shadow: 0 3px 12px rgba(25, 45, 35, 0.04);
+  padding: 24px;
 }
-.category-units p{
-    color: #475569;
+.formula-divider {
+  border: none;
+  border-top: 1px solid #e2e9e2;
+
+  margin: 40px 0;
+  width: 100%;
 }
-.category-units h1{
-    color: #2a303a;
-  
-}
-.titles-conversion{
-    display: flex;
-    flex-direction: column;
-   gap: 2px;
-    
+.value-conversion h3 {
+  color: #243b55;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  margin-bottom: 24px;
+  text-transform: uppercase;
 }
 
+.category-units {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.category-units div {
+  margin-top: 0;
+  margin-bottom: 40px;
+}
+.category-units p {
+  color: #475569;
+}
+.category-units h1 {
+  color: #2a303a;
+}
+.titles-conversion {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.titles-conversion h1 {
+  color: #243b55;
+  font-size: 30px;
+  font-weight: 700;
+}
+.titles-conversion p {
+  color: #78847b;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.conversion-formula h4 {
+  color: #243b55;
+  font-size: 15px;
+  font-weight: 600;
+}
+.conversion-formula p {
+  color: #26332c;
+  font-size: 17px;
+  font-weight: 600;
+}
+.conversion-formula {
+  background-color: #f5f7f5;
+  border-radius: 10px;
+  border: 1px solid #e2e9e2;
+  padding: 16px;
+  width: 100%;
+}
+.formula-content {
+  width: 100%;
+  gap: 12px;
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.copy-formula {
+  padding: 11px 20px;
+  border: 1px solid #e2e9e2;
+  border-radius: 8px;
+  background-color: #ffffff;
+  color: #243b55;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  min-width: 90px;
+}
+.copy-formula:hover {
+  background-color: #eaf5e9;
+  border-color: #76c573;
+  color: #379c37;
+}
