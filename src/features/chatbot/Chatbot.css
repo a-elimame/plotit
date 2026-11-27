@@ -5,10 +5,11 @@
 }
 .chatbotPAGE {
   width: 100%;
-  min-height: 90vh;
+  height: 90vh;
   display: flex;
   flex-direction: column;
   align-items: center;
+  overflow: hidden;
 
   gap: 20px;
   padding: 30px 0;
@@ -24,6 +25,7 @@
   margin-bottom: 10px;
 }
 .messageInput {
+  flex-shrink: 0;
   width: 900px;
   max-width: 95%;
   min-height: 130px;
@@ -113,6 +115,9 @@
   scrollbar-width: thin;
   scrollbar-color: #728172 transparent;
   padding: 10px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
 }
 .message {
   min-width: 0;

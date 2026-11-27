@@ -70,7 +70,7 @@ function Chatbot() {
   return (
     <>
       <div
-        className={`chatbotPAGE $ {message.length === 0 ? "empty-chat" : "active-chat"}`}
+        className={`chatbotPAGE ${messages.length === 0 ? "empty-chat" : "active-chat"}`}
       >
         {messages.length === 0 && <h1>Hello, How can I help you?</h1>}
 
