@@ -65,10 +65,10 @@ function parse(inputStream: InputStream): ParseResult {
         tree: null,
       }
     }
-    else if(chart[i+1].size === 1 && chart[i+1].values().next().value[0].leftHand === ''){
-
-    }
   });
+
+
+  console.log(chart);
 
   return {
     success: 1,

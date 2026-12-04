@@ -1,4 +1,3 @@
-
 import Rule from './Rule.ts';
 
 const T = (name: string) => `t/${name}`;
@@ -6,40 +5,21 @@ const V = (name: string) => `v/${name}`;
 
 export const MATH_GRAMMAR: Rule[] = [
 
-  // ==========================================
-  // Start symbol
-  // ==========================================
-
   new Rule('START', [
     V('STATEMENT'),
     T('EOF'),
   ]),
-
-
-  // ==========================================
-  // Statements
-  // ==========================================
 
   new Rule('STATEMENT', [V('FUNCTION_DEFINITION')]),
   new Rule('STATEMENT', [V('ASSIGNMENT')]),
   new Rule('STATEMENT', [V('CONDITION')]),
   new Rule('STATEMENT', [V('EXPRESSION')]),
 
-
-  // ==========================================
-  // Variable assignment
-  // ==========================================
-
   new Rule('ASSIGNMENT', [
     T('ID'),
     T('ASSIGN'),
     V('EXPRESSION'),
   ]),
-
-
-  // ==========================================
-  // Function definitions
-  // ==========================================
 
   new Rule('FUNCTION_DEFINITION', [
     T('ID'),
@@ -57,11 +37,6 @@ export const MATH_GRAMMAR: Rule[] = [
     T('ASSIGN'),
     V('EXPRESSION'),
   ]),
-
-
-  // ==========================================
-  // Function parameters
-  // ==========================================
 
   new Rule('PARAMETER_LIST', [T('ID')]),
 
@@ -70,11 +45,6 @@ export const MATH_GRAMMAR: Rule[] = [
     T('COMMA'),
     V('PARAMETER_LIST'),
   ]),
-
-
-  // ==========================================
-  // Conditions / Comparisons
-  // ==========================================
 
   new Rule('CONDITION', [
     V('EXPRESSION'),
@@ -118,17 +88,7 @@ export const MATH_GRAMMAR: Rule[] = [
     T('RPAREN'),
   ]),
 
-
-  // ==========================================
-  // Mathematical expressions
-  // ==========================================
-
   new Rule('EXPRESSION', [V('ADDITIVE')]),
-
-
-  // ==========================================
-  // Addition and subtraction
-  // ==========================================
 
   new Rule('ADDITIVE', [
     V('ADDITIVE'),
@@ -143,11 +103,6 @@ export const MATH_GRAMMAR: Rule[] = [
   ]),
 
   new Rule('ADDITIVE', [V('MULTIPLICATIVE')]),
-
-
-  // ==========================================
-  // Multiplication, division and modulo
-  // ==========================================
 
   new Rule('MULTIPLICATIVE', [
     V('MULTIPLICATIVE'),
@@ -169,11 +124,6 @@ export const MATH_GRAMMAR: Rule[] = [
 
   new Rule('MULTIPLICATIVE', [V('UNARY')]),
 
-
-  // ==========================================
-  // Unary operators
-  // ==========================================
-
   new Rule('UNARY', [
     T('PLUS'),
     V('UNARY'),
@@ -186,11 +136,6 @@ export const MATH_GRAMMAR: Rule[] = [
 
   new Rule('UNARY', [V('POWER')]),
 
-
-  // ==========================================
-  // Exponentiation
-  // ==========================================
-
   new Rule('POWER', [
     V('POSTFIX'),
     T('POWER'),
@@ -198,11 +143,6 @@ export const MATH_GRAMMAR: Rule[] = [
   ]),
 
   new Rule('POWER', [V('POSTFIX')]),
-
-
-  // ==========================================
-  // Postfix operators
-  // ==========================================
 
   new Rule('POSTFIX', [V('PRIMARY')]),
 
@@ -218,11 +158,6 @@ export const MATH_GRAMMAR: Rule[] = [
     T('RBRACKET'),
   ]),
 
-
-  // ==========================================
-  // Primary expressions
-  // ==========================================
-
   new Rule('PRIMARY', [T('NUM')]),
   new Rule('PRIMARY', [T('ID')]),
   new Rule('PRIMARY', [V('FUNCTION_CALL')]),
@@ -235,11 +170,6 @@ export const MATH_GRAMMAR: Rule[] = [
     T('RPAREN'),
   ]),
 
-
-  // ==========================================
-  // Function calls
-  // ==========================================
-
   new Rule('FUNCTION_CALL', [
     T('ID'),
     T('LPAREN'),
@@ -252,11 +182,6 @@ export const MATH_GRAMMAR: Rule[] = [
     T('LPAREN'),
     T('RPAREN'),
   ]),
-
-
-  // ==========================================
-  // Function arguments
-  // ==========================================
 
   new Rule('ARGUMENT_LIST', [V('EXPRESSION')]),
 
@@ -265,11 +190,6 @@ export const MATH_GRAMMAR: Rule[] = [
     T('COMMA'),
     V('ARGUMENT_LIST'),
   ]),
-
-
-  // ==========================================
-  // Differentiation
-  // ==========================================
 
   new Rule('DIFFERENTIATION', [
     T('DIFF'),
@@ -290,11 +210,6 @@ export const MATH_GRAMMAR: Rule[] = [
     T('NUM'),
     T('RPAREN'),
   ]),
-
-
-  // ==========================================
-  // Integration
-  // ==========================================
 
   new Rule('INTEGRATION', [
     T('INTEGRATE'),
