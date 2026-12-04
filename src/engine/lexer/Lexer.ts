@@ -1,38 +1,7 @@
-import TokenDef from './TokenDef.ts';
+import { TOKENS_DEF, TokenDef, EOF } from './TokenDef.ts';
 import Token from './Token.ts';
 import InputStream from './InputStream.ts';
 
-const EOF = new Token('EOF', '');
-const TOKENS_DEF: TokenDef[] = [
-  new TokenDef('ID', '^[a-zA-Z_][a-zA-Z_0-9]*$', []),
-  new TokenDef('NUM', '^(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)(?:[eE][+-]?[0-9]+)?$', []),
-
-  new TokenDef('LPAREN', '^\\($', []),
-  new TokenDef('RPAREN', '^\\)$', []),
-
-  new TokenDef('LBRACKET', '^\\[$', []),
-  new TokenDef('RBRACKET', '^\\]$', []),
-
-  new TokenDef('LBRACE', '^\\{$', []),
-  new TokenDef('RBRACE', '^\\}$', []),
-
-  new TokenDef('PLUS', '^\\+$', []),
-  new TokenDef('MINUS', '^-$', []),
-  new TokenDef('MULTIPLY', '^\\*$', []),
-  new TokenDef('DIVIDE', '^/$', []),
-  new TokenDef('POWER', '^\\^$', []),
-  new TokenDef('MODULO', '^%$', []),
-  new TokenDef('FACTORIAL', '^!$', []),
-
-  new TokenDef('NOT_EQUALS', '^!=$', []),
-  new TokenDef('LESS_EQUAL', '^<=$', []),
-  new TokenDef('GREATER_EQUAL', '^>=$', []),
-  new TokenDef('LESS_THAN', '^<$', []),
-  new TokenDef('GREATER_THAN', '^>$', []),
-  new TokenDef('EQUALS', '^=$', []),
-
-  new TokenDef('COMMA', '^,$', []),
-];
 
 
 
@@ -66,10 +35,8 @@ class Lexer {
         return regExp.test(nextSelection);
       });
 
-      // console.log(currentSelectionMatchedTokens, nextSelectionMatchedTokens);
 
 
-      console.log(currentSelection, nextSelection);
       if (nextSelectionMatchedTokens.length && currentSelection.length != nextSelection.length) continue;
       if (currentSelectionMatchedTokens.length) {
         let priorMatchedToken: TokenDef = currentSelectionMatchedTokens[0];
@@ -84,7 +51,6 @@ class Lexer {
       currentPos = i + 1;
     }
     inputStream.tokenList = [...inputStream.tokenList, EOF];
-    console.log(inputStream.tokenList);
   }
 }
 

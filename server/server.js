@@ -13,7 +13,7 @@ app.use(cors());
 app.use(express.json());
 
 app.get("/", (req, res) => {
-  res.send("Plotit server is running!");
+  res.send(`Plotit server is running! `);
 });
 
 const PORT = 3000;

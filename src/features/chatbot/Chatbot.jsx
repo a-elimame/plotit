@@ -5,6 +5,8 @@ import ReactMarkdown from "react-markdown";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import "katex/dist/katex.min.css";
+import * as Dialog from '@radix-ui/react-dialog';
+
 
 function Chatbot() {
   const [message, setMessage] = useState("");
@@ -48,7 +50,7 @@ function Chatbot() {
         body: JSON.stringify({ message: message }),
       });
       if (!response.ok) {
-        throw new Error("Request failed");
+        setReply("Something went wrong.")
       }
       const data = await response.json();
       setReply(data.reply);
