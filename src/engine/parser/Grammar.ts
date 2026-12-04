@@ -1,7 +1,7 @@
 import Rule from './Rule.ts';
 
-const T = (name: string) => `t/${name}`;
-const V = (name: string) => `v/${name}`;
+export const T = (name: string) => `t/${name}`;
+export const V = (name: string) => `v/${name}`;
 
 export const MATH_GRAMMAR: Rule[] = [
 

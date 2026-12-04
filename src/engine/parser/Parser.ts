@@ -1,79 +1,108 @@
 import InputStream from '../lexer/InputStream.ts';
 import Rule from './Rule.ts';
 import Tree from './Tree.ts';
-import { MATH_GRAMMAR } from './Grammar.ts';
+import { MATH_GRAMMAR, V, T } from './Grammar.ts';
 
 
 interface ParseResult {
-  success: number;
-  parseTree: Tree,
+  success: boolean;
+  parseTree: Tree | null,
 }
+
+
+type State = [Rule, number, number, string];
+type StatesSet = Map<string, State>;
 
 function parse(inputStream: InputStream): ParseResult {
 
-  type State = [Rule, number, number, string];
-  type StatesSet = Set<State>;
 
 
-  // initializing the chart and the root variable;
-  let startSet = new Set<State>();
-  startSet.add([MATH_GRAMMAR[0], 0, 0, 'EOF'])
-  let chart: StatesSet[] = [startSet];
+  // initializing the chart and the root state;
+  let startSet = new Map<string, State>();
+  const startState: State = [MATH_GRAMMAR[0], 0, 0, 'EOF'];
+  addState(startSet, startState);
+  let chart: StatesSet[] = Array.from(
+    { length: inputStream.tokenList.length + 1 },
+    () => new Map(),
+  );
+
+  chart[0] = startSet;
   let parseTree = new Tree();
 
-  inputStream.tokenList.forEach((token, i) => {
-    if (token.type === 'EOF') {
-      return {
-        success: 1,
-        parseTree,
-      }
-    }
-    let currentStatesSet = chart[i];
-    for (let state of currentStatesSet) {
-      let [rule, at, pointer, lookahead] = state;
-      let symbol = rule.rightHand[at].split('/');
+  for (let i = 0; i < inputStream.tokenList.length; ++i) {
+    let token = inputStream.tokenList[i];
 
+    let currentStatesSet = chart[i];
+    for (let [stateKey, state] of currentStatesSet) {
+      let [rule, at, pointer, lookahead] = state;
       if (at === rule.rightHand.length) {
-        if (inputStream.tokenList[i + 1].type === lookahead) {
-          for (let pointedState of chart[pointer]) {
-            let [ptRule, ptAt, ptPt, ptLookahead] = pointedState;
-            if (ptRule.rightHand[ptPt] === rule.rightHand[at - 1]) {
-              currentStatesSet.add([ptRule, ptAt, ptPt + 1, ptLookahead]);
+        if (token.type === lookahead) {
+          for (let [pointedStateKey, pointedState] of chart[pointer]) {
+            if (
+              pointedState[0].rightHand[pointedState[1]] === V(rule.leftHand)
+            ) {
+              let [ptRule, ptAt, ptPt, ptLookahead] = pointedState;
+              addState(currentStatesSet, [ptRule, ptAt + 1, ptPt, ptLookahead]);
             }
           }
         }
+        continue;
       }
-      else {
-        switch (symbol[0]) {
-          case 'v':
-            MATH_GRAMMAR.filter(rule => rule.leftHand == symbol[1]).forEach(availableProductionRule => {
-              currentStatesSet.add([availableProductionRule, at, pointer, rule.rightHand[at + 1]]);
-            })
-            break;
-          case 't':
-            if (token.type == symbol[1]) {
-              (chart[i + 1] ??= new Set<State>).add([rule, at + 1, pointer, lookahead])
-            }
-            break;
-          default: ;
-        }
+
+      let symbol = rule.rightHand[at].split('/');
+      switch (symbol[0]) {
+        case 'v':
+          MATH_GRAMMAR.filter(rule => rule.leftHand == symbol[1]).forEach(availableProductionRule => {
+
+            const nextSymbol = rule.rightHand[at + 1];
+
+            const predictedLookahead = nextSymbol
+              ? nextSymbol.split('/')[1]
+              : lookahead;
+            addState(chart[i], [availableProductionRule, 0, i, predictedLookahead]);
+          })
+          break;
+        case 't':
+          if (token.type == symbol[1]) {
+            addState(chart[i + 1], [rule, at + 1, pointer, lookahead]);
+          }
+          break;
+        default: ;
       }
     }
     if (chart[i + 1].size === 0) {
       return {
-        success: 0,
-        tree: null,
+        success: false,
+        parseTree: null,
       }
     }
+  }
+
+
+  const finalSet = chart[inputStream.tokenList.length];
+  const startRule = MATH_GRAMMAR[0];
+
+  const accepted = [...finalSet.values()].some(([rule, dot, origin, lookahead]) => {
+    return rule === startRule && dot === startRule.rightHand.length && origin === 0 && lookahead === 'EOF'
   });
 
-
-  console.log(chart);
-
   return {
-    success: 1,
-    parseTree: parseTree,
+    success: accepted,
+    parseTree: accepted ? parseTree : null,
   };
+}
+
+
+let rulesIds = new Map(
+  MATH_GRAMMAR.map((rule, index) => [rule, index])
+);
+
+function addState(set: StatesSet, state: State): void {
+  const key = `${rulesIds.get(state[0])}:${state[1]}:${state[2]}:${state[3]}`;
+
+  if (!set.has(key)) {
+    set.set(key, state);
+  }
 }
 
 export default parse
