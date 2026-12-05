@@ -17,6 +17,30 @@ function UnitList({ selectedCategory, setSelectedCategory }) {
   return (
     <div className="Units-list">
       <h3>CATEGORIES</h3>
+      <select
+        id="mobile-select"
+        name="cateGory"
+        className="mobile-category"
+        value={selectedCategory}
+        onChange={(e) => setSelectedCategory(e.target.value)}
+      >
+        {[
+          "Length",
+          "Area",
+          "Volume",
+          "Mass",
+          "Time",
+          "Temperature",
+          "Speed",
+          "Pressure",
+          "Energy",
+          "Digital storage",
+        ].map((category) => (
+          <option key={category} value={category}>
+            {category}
+          </option>
+        ))}
+      </select>
       <button
         onClick={() => setSelectedCategory("Length")}
         className={`${selectedCategory === "Length" ? "active" : ""}`}

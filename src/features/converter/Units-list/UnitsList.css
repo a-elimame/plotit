@@ -53,3 +53,31 @@
 .active .iconx {
   color: #76c573;
 }
+.mobile-category {
+  display: none;
+}
+@media (max-width: 600px) {
+  .mobile-category {
+    display: block;
+    width: 100%;
+    height: 45px;
+    padding: 10px;
+    border: 1px solid #e2e9e2;
+    border-radius: 10px;
+    background: white;
+    color: #243b55;
+    font-size: 15px;
+  }
+  .Units-list {
+    width: 100%;
+    height: auto;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 15px;
+  }
+
+  .Units-list button {
+    display: none;
+  }
+}

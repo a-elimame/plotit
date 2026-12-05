@@ -1,16 +1,15 @@
 import "./Chatbot.css";
-import { Send } from "lucide-react";
+import { Send, Info } from "lucide-react";
 import { useState, useEffect } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import "katex/dist/katex.min.css";
-import * as Dialog from '@radix-ui/react-dialog';
-
+import * as Dialog from "@radix-ui/react-dialog";
 
 function Chatbot() {
   const [message, setMessage] = useState("");
-  const [reply, setReply] = useState("");
+
   const [messages, setMessages] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   useEffect(() => {
@@ -40,7 +39,7 @@ function Chatbot() {
         text: message,
       },
     ]);
-
+    setMessage("");
     try {
       const response = await fetch("http://localhost:3000/api/chat", {
         method: "POST",
@@ -49,11 +48,19 @@ function Chatbot() {
         },
         body: JSON.stringify({ message: message }),
       });
-      if (!response.ok) {
-        setReply("Something went wrong.")
-      }
       const data = await response.json();
-      setReply(data.reply);
+      if (!response.ok) {
+        setMessages((prevMessages) => [
+          ...prevMessages,
+          {
+            sender: "bot",
+            text: data.reply,
+            isError: true,
+          },
+        ]);
+        return;
+      }
+
       setMessages((prevMessages) => [
         ...prevMessages,
         {
@@ -61,10 +68,16 @@ function Chatbot() {
           text: data.reply,
         },
       ]);
-      setMessage("");
     } catch (error) {
       console.error("Chatbot error: ", error);
-      setReply("Something went wrong. Please try again.");
+      setMessages((prevMessages) => [
+        ...prevMessages,
+        {
+          sender: "bot",
+          text: "Unable to connect. Please try again later.",
+          isError: true,
+        },
+      ]);
     } finally {
       setIsLoading(false);
     }
@@ -78,13 +91,23 @@ function Chatbot() {
 
         <div className="chatMessages">
           {messages.map((msg, index) => (
-            <div key={index} className={`message ${msg.sender}`}>
-              <ReactMarkdown
-                remarkPlugins={[remarkMath]}
-                rehypePlugins={[rehypeKatex]}
-              >
-                {msg.text}
-              </ReactMarkdown>
+            <div
+              key={index}
+              className={`message ${msg.sender} ${msg.isError ? "errorMessage" : ""}`}
+            >
+              {msg.isError ? (
+                <div className="errorContent">
+                  <Info size={17} className="errorIcon" />
+                  <div className="errorText">{msg.text}</div>
+                </div>
+              ) : (
+                <ReactMarkdown
+                  remarkPlugins={[remarkMath]}
+                  rehypePlugins={[rehypeKatex]}
+                >
+                  {msg.text}
+                </ReactMarkdown>
+              )}
             </div>
           ))}
           {isLoading && <div className="message bot">...</div>}
