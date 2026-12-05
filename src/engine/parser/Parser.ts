@@ -71,6 +71,19 @@ function parse(inputStream: InputStream): ParseResult {
       }
     }
     if (chart[i + 1].size === 0) {
+      console.error('EARLEY DEAD END:', {
+        position: i,
+        token,
+        activeStates: [...currentStatesSet.values()].map(
+          ([rule, dot, origin, lookahead]) => ({
+            production: `${rule.leftHand} -> ${rule.rightHand.join(' ')}`,
+            dot,
+            origin,
+            lookahead,
+            expected: rule.rightHand[dot] ?? 'COMPLETED',
+          })
+        ),
+      });
       return {
         success: false,
         parseTree: null,

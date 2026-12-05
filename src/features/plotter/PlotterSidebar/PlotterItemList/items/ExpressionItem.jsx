@@ -1,35 +1,75 @@
-import { AudioWaveform, SquareFunction } from "lucide-react";
 
+import {
+  AudioWaveform,
+  CheckCircle2,
+  AlertCircle,
+} from 'lucide-react';
 
+function ExpressionItem({
+  id,
+  value = '',
+  handleUpdate,
+  parseStatus = 'empty',
+}) {
 
-function ExpressionItem({ handleUpdate }) {
+  const statusConfig = {
+    empty: {
+      icon: <AudioWaveform />,
+      title: 'Enter an expression',
+      color: 'inherit',
+    },
 
+    valid: {
+      icon: <CheckCircle2 />,
+      title: 'Valid expression',
+      color: '#4ade80',
+    },
 
-  return (<>
+    invalid: {
+      icon: <AlertCircle />,
+      title: 'Invalid mathematical syntax',
+      color: '#f87171',
+    },
+  };
 
-    <div className="item-actions">
-      <div className="item-actions-drag"></div>
-      <span className="item-number">1</span>
-      <div className="item-action">
-        <button>
-          <AudioWaveform />
-        </button>
+  const status = statusConfig[parseStatus] ?? statusConfig.empty;
+
+  return (
+    <>
+      <div className="item-actions">
+
+        <div className="item-actions-drag"></div>
+
+        <span className="item-number">
+          {id}
+        </span>
+
+        <div className="item-action">
+          <button
+            type="button"
+            title={status.title}
+            aria-label={status.title}
+            style={{ color: status.color }}
+          >
+            {status.icon}
+          </button>
+        </div>
+
       </div>
 
-      {/* <div className="item-action"> */}
-      {/*   <button> */}
-      {/*     <AudioWaveform /> */}
-      {/*   </button> */}
-      {/* </div> */}
-    </div>
-    <div className="item-content">
-      <input class="item-custom-input" onChange={handleUpdate}>
+      <div className="item-content">
 
-      </input>
-    </div>
+        <input
+          className="item-custom-input"
+          value={value}
+          onChange={handleUpdate}
+          spellCheck={false}
+          placeholder="Enter an expression..."
+        />
 
-  </>);
+      </div>
+    </>
+  );
 }
+
 export default ExpressionItem;
-
-

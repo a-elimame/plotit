@@ -10,7 +10,7 @@ import {
 
 import { useReducer, useRef, useState } from 'react';
 
-import Lexer from '../../../../engine/lexer/Lexer.ts';
+import Lexer from '../../../engine/lexer/Lexer.ts';
 import PlotterItemList from './PlotterItemList';
 
 import './index.css';
