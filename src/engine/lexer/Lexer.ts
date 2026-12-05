@@ -3,6 +3,11 @@ import { TOKENS_DEF, TokenDef, EOF } from './TokenDef.ts';
 import Token from './Token.ts';
 import InputStream from './InputStream.ts';
 
+const COMPILED_TOKENS = TOKENS_DEF.map(tokenDef => ({
+  tokenDef,
+  regex: new RegExp(tokenDef.pattern),
+}));
+
 class Lexer {
   inputStreams: InputStream[];
 
@@ -23,67 +28,55 @@ class Lexer {
   tokenize(inputStream: InputStream): void {
     inputStream.tokenList = [];
 
+    const input = inputStream.input;
     let currentPos = 0;
 
-    for (let i = 0; i < inputStream.input.length; ++i) {
-      const currentSelection = inputStream.input.slice(
-        currentPos,
-        i + 1
-      );
-
-      const nextSelection = i < inputStream.input.length - 1
-        ? inputStream.input.slice(currentPos, i + 2)
-        : currentSelection;
-
-      const currentSelectionMatchedTokens = TOKENS_DEF.filter(
-        tokenDef => {
-          const regExp = new RegExp(tokenDef.pattern, 'y');
-          return regExp.test(currentSelection);
-        }
-      );
-
-      const nextSelectionMatchedTokens = TOKENS_DEF.filter(
-        tokenDef => {
-          const regExp = new RegExp(tokenDef.pattern, 'y');
-          return regExp.test(nextSelection);
-        }
-      );
-
-      if (
-        nextSelectionMatchedTokens.length &&
-        currentSelection.length !== nextSelection.length
-      ) {
+    while (currentPos < input.length) {
+      if (/\s/.test(input[currentPos])) {
+        currentPos++;
         continue;
       }
 
-      if (currentSelectionMatchedTokens.length) {
-        let priorMatchedToken: TokenDef =
-          currentSelectionMatchedTokens[0];
+      let longestMatch = '';
+      let matchingDefinitions: TokenDef[] = [];
 
-        for (
-          let j = 1;
-          j < currentSelectionMatchedTokens.length;
-          ++j
-        ) {
-          const candidate = currentSelectionMatchedTokens[j];
+      for (let end = currentPos + 1; end <= input.length; end++) {
+        const candidate = input.slice(currentPos, end);
 
-          if (
-            candidate.priorTo.includes(priorMatchedToken) &&
-            !priorMatchedToken.priorTo.includes(candidate)
-          ) {
-            priorMatchedToken = candidate;
-          }
+        const matches = COMPILED_TOKENS
+          .filter(({ regex }) => regex.test(candidate))
+          .map(({ tokenDef }) => tokenDef);
+
+        if (matches.length > 0) {
+          longestMatch = candidate;
+          matchingDefinitions = matches;
         }
+      }
 
-        inputStream.tokenList.push(
-          new Token(
-            priorMatchedToken.name,
-            currentSelection
-          )
+      if (!longestMatch) {
+        throw new Error(
+          `Unexpected character '${input[currentPos]}' at position ${currentPos}.`
         );
       }
 
-      currentPos = i + 1;
+      let selected = matchingDefinitions[0];
+
+      for (let i = 1; i < matchingDefinitions.length; i++) {
+        const candidate = matchingDefinitions[i];
+
+        if (
+          candidate.priorTo.includes(selected) &&
+          !selected.priorTo.includes(candidate)
+        ) {
+          selected = candidate;
+        }
+      }
+
+      inputStream.tokenList.push(
+        new Token(selected.name, longestMatch)
+      );
+
+      currentPos += longestMatch.length;
     }
 
     inputStream.tokenList.push(EOF);

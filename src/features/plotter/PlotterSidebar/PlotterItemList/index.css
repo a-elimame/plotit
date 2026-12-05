@@ -1,18 +1,53 @@
 .plotter-item-list{
   width: 100%;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.plotter-item-list-empty {
+  padding: 20px 16px;
+  color: #666;
+  font-size: 13px;
+  text-align: center;
 }
 
 .plotter-item{
   display: flex;
-  border-bottom: 0.01px solid #C4C5C7;
+  align-items: stretch;
+  border-bottom: 1px solid #d4d5d7;
+}
+
+.plotter-item-remove {
+  align-self: flex-start;
+  margin: 8px 8px 0 0;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #777;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.plotter-item-remove:hover {
+  background: rgba(0, 0, 0, 0.08);
+  color: #222;
 }
 
 .item-actions{
   position:relative;
-  padding: 10px;
+  padding: 18px 10px 10px;
   display:flex;
   flex-direction: column;
-  background: #C4C5C7;
+  justify-content: center;
+  background: #e2e3e5;
 }
 
 .item-actions .item-actions-drag{
@@ -30,12 +65,14 @@
 }
 
 .item-actions span.item-number{
-
   font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  padding: 1px 4px;
   position: absolute;
-  top : 5px;
-  left: 5px;
-  color: #55575A;
+  top: 4px;
+  left: 4px;
+  z-index: 1;
 }
 
 
@@ -46,7 +83,7 @@
 }
 
 .item-actions .item-action button{
-  background: var(--primary-color);
+  background: var(--expression-accent, var(--primary-color));
   color : #fff;
   width: 30px;
   height: 30px;
@@ -55,7 +92,7 @@
   display: flex;
   align-items:center;
   justify-content:center;
-  opacity: 0.5;
+  opacity: 0.9;
   transition: 0.2s ease;
 }
 

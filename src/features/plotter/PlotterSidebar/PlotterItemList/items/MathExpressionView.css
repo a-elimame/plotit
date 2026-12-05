@@ -1,0 +1,53 @@
+.math-expression-view {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  color: var(--text-primary, inherit);
+}
+
+.math-expression-view math-field {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 7px 9px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font-size: 21px;
+
+  --hue: 212;
+  --primary: var(--expression-accent, var(--accent, #579BFF));
+  --caret-color: var(--expression-accent, var(--accent, #579BFF));
+  --selection-background-color: color-mix(
+    in srgb,
+    var(--expression-accent, #579BFF) 22%,
+    transparent
+  );
+  --contains-highlight-background-color: color-mix(
+    in srgb,
+    var(--expression-accent, #579BFF) 10%,
+    transparent
+  );
+
+  transition:
+    background 120ms ease,
+    border-color 120ms ease;
+}
+
+.math-expression-view math-field:hover {
+  background: rgba(128, 128, 128, 0.035);
+}
+
+.math-expression-view math-field:focus-within {
+  border-color: var(--expression-accent, var(--accent, #579BFF));
+  background: rgba(128, 128, 128, 0.045);
+}
+
+.math-expression-view math-field::part(virtual-keyboard-toggle),
+.math-expression-view math-field::part(menu-toggle) {
+  display: none;
+}

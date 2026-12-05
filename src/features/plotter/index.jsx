@@ -1,5 +1,4 @@
-
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
 import PlotterToolbar from './PlotterToolbar/';
 import PlotterSidebar from './PlotterSidebar';
@@ -29,9 +28,21 @@ function Plotter() {
     return instance;
   }, [workspace]);
 
-  // The sidebar owns the expression history.
-  // The parent receives the current items for graph rendering.
-  const [items, setItems] = useState([]);
+  // The sidebar owns the expression history and workspace synchronization.
+  // The parent forwards current items and workspace versions to the graph.
+  const [plotState, setPlotState] = useState({
+    items: [],
+    symbolVersion: 0,
+    parameterVersion: 0,
+  });
+
+  const handleItemsChange = useCallback((items, versions = {}) => {
+    setPlotState(previous => ({
+      items,
+      symbolVersion: versions.symbolVersion ?? previous.symbolVersion,
+      parameterVersion: versions.parameterVersion ?? previous.parameterVersion + 1,
+    }));
+  }, []);
 
   return (
     <>
@@ -40,12 +51,14 @@ function Plotter() {
       <div className="plotter">
         <PlotterSidebar
           compiler={compiler}
-          onItemsChange={setItems}
+          onItemsChange={handleItemsChange}
         />
 
         <PlotterSpace
           compiler={compiler}
-          items={items}
+          items={plotState.items}
+          symbolVersion={plotState.symbolVersion}
+          parameterVersion={plotState.parameterVersion}
         />
       </div>
     </>

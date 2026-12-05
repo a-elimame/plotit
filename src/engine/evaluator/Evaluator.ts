@@ -1,4 +1,3 @@
-
 import type {
   ProgramNode,
   StatementNode,
@@ -52,6 +51,8 @@ export default class Evaluator {
   private readonly MAX_FUNCTION_DEPTH = 100;
   private readonly MAX_FACTORIAL = 170;
   private readonly MAX_DERIVATIVE_ORDER = 4;
+  private readonly MAX_BOUNDED_ITERATIONS = 10000;
+
 
   constructor(workspace: Workspace) {
     this.workspace = workspace;
@@ -63,11 +64,9 @@ export default class Evaluator {
   // ==========================================
 
   evaluate(program: ProgramNode): EvaluationResult {
-
     const values: EvaluationValue[] = [];
 
     try {
-
       for (const statement of program.body) {
         const value = this.evaluateStatement(statement);
         values.push(value);
@@ -80,7 +79,6 @@ export default class Evaluator {
       };
 
     } catch (error) {
-
       const codedError = error as { code?: unknown };
 
       return {
@@ -141,7 +139,6 @@ export default class Evaluator {
 
 
       case 'FunctionDefinition': {
-
         const existing = this.workspace.getSymbol(statement.name);
 
         if (existing?.builtin) {
@@ -157,8 +154,18 @@ export default class Evaluator {
       }
 
 
-      case 'ConditionStatement':
-        return this.evaluateComparison(statement.condition);
+      case 'ConditionStatement': {
+        const condition = statement.condition ?? statement.comparison;
+
+        if (!condition) {
+          throw new EvaluationError(
+            'INVALID_CONDITION',
+            'Condition statement has no comparison node.'
+          );
+        }
+
+        return this.evaluateComparison(condition);
+      }
     }
   }
 
@@ -205,7 +212,6 @@ export default class Evaluator {
         const right = this.evaluateExpression(node.right, localScope);
 
         switch (node.operator) {
-
           case '+':
             result = left + right;
             break;
@@ -288,6 +294,30 @@ export default class Evaluator {
         );
 
 
+      case 'SummationExpression':
+        result = this.evaluateBoundedOperator(
+          node.expression,
+          node.variable,
+          node.lowerBound,
+          node.upperBound,
+          localScope,
+          'sum'
+        );
+        break;
+
+
+      case 'FiniteProductExpression':
+        result = this.evaluateBoundedOperator(
+          node.expression,
+          node.variable,
+          node.lowerBound,
+          node.upperBound,
+          localScope,
+          'product'
+        );
+        break;
+
+
       case 'Derivative':
         result = this.evaluateDerivative(node, localScope);
         break;
@@ -320,9 +350,101 @@ export default class Evaluator {
 
         break;
       }
+
+      default:
+        throw new EvaluationError(
+          'UNSUPPORTED_EXPRESSION',
+          `Unsupported expression node.`
+        );
     }
 
     return this.assertFinite(result);
+  }
+
+
+  // ==========================================
+  // Bounded summation and finite product
+  // ==========================================
+
+  private evaluateBoundedOperator(
+    expression: ExpressionNode,
+    variable: string,
+    lowerBound: ExpressionNode,
+    upperBound: ExpressionNode,
+    localScope: ReadonlyMap<string, number>,
+    operation: 'sum' | 'product'
+  ): number {
+
+    // Evaluate bounds in the surrounding scope.
+    // The index variable is not yet bound here.
+    const lower = this.evaluateExpression(
+      lowerBound,
+      localScope
+    );
+
+    const upper = this.evaluateExpression(
+      upperBound,
+      localScope
+    );
+
+    // Bounds must be safe integers because the operator
+    // advances through integer index values.
+    if (
+      !Number.isSafeInteger(lower) ||
+      !Number.isSafeInteger(upper)
+    ) {
+      throw new EvaluationError(
+        'INVALID_BOUNDED_OPERATOR_BOUNDS',
+        `${operation === 'sum' ? 'Summation' : 'Product'} bounds must be finite safe integers.`
+      );
+    }
+
+    // Mathematical identities for empty ranges.
+    if (upper < lower) {
+      return operation === 'sum' ? 0 : 1;
+    }
+
+    const iterations = upper - lower + 1;
+
+    if (
+      !Number.isSafeInteger(iterations) ||
+      iterations > this.MAX_BOUNDED_ITERATIONS
+    ) {
+      throw new EvaluationError(
+        'MAX_BOUNDED_ITERATIONS',
+        `A bounded ${operation} cannot exceed ${this.MAX_BOUNDED_ITERATIONS} iterations.`
+      );
+    }
+
+    // Sum identity: 0
+    // Product identity: 1
+    let result = operation === 'sum' ? 0 : 1;
+
+    for (let i = 0; i < iterations; i++) {
+      const indexValue = lower + i;
+
+      // Every iteration receives its own local scope.
+      // This keeps the index variable from modifying global
+      // parameters and allows nested sums and products.
+      const iterationScope = new Map(localScope);
+
+      iterationScope.set(variable, indexValue);
+
+      const term = this.evaluateExpression(
+        expression,
+        iterationScope
+      );
+
+      if (operation === 'sum') {
+        result += term;
+      } else {
+        result *= term;
+      }
+
+      result = this.assertFinite(result);
+    }
+
+    return result;
   }
 
 
@@ -335,6 +457,8 @@ export default class Evaluator {
     localScope: ReadonlyMap<string, number>
   ): number {
 
+    // Local variables take precedence over global symbols.
+    // This is essential for summation/product index variables.
     if (localScope.has(name)) {
       return localScope.get(name)!;
     }
@@ -355,7 +479,6 @@ export default class Evaluator {
     }
 
     if (symbol.kind === 'parameter') {
-
       const value = this.workspace.getParameterValue(name);
 
       if (value !== undefined) {
@@ -373,7 +496,6 @@ export default class Evaluator {
     }
 
     if (symbol.kind === 'variable') {
-
       if (this.resolvingVariables.has(name)) {
         throw new EvaluationError(
           'CIRCULAR_REFERENCE',
@@ -503,7 +625,6 @@ export default class Evaluator {
     const right = this.evaluateExpression(node.right, localScope);
 
     switch (node.operator) {
-
       case '=':
         return left === right;
 
@@ -560,7 +681,6 @@ export default class Evaluator {
     let result = 0;
 
     for (let k = 0; k <= order; k++) {
-
       const coefficient =
         Math.pow(-1, order - k) *
         this.binomial(order, k);
@@ -637,7 +757,6 @@ export default class Evaluator {
 
 
   private assertFinite(value: number): number {
-
     if (!Number.isFinite(value)) {
       throw new EvaluationError(
         'NON_FINITE_RESULT',

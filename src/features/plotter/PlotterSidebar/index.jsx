@@ -1,4 +1,3 @@
-
 import {
   ChevronsLeft,
   ChevronsRight,
@@ -6,18 +5,22 @@ import {
   Redo2,
   Settings,
   Undo2,
-  X,
 } from 'lucide-react';
 
 import {
-  useCallback,
   useEffect,
+  useMemo,
   useReducer,
   useRef,
   useState,
 } from 'react';
 
 import PlotterItemList from './PlotterItemList';
+import {
+  canRegisterSliderName,
+  getSliderRange,
+  syncWorkspace,
+} from '../workspaceSync.js';
 
 import './index.css';
 
@@ -32,6 +35,7 @@ const initialState = {
   past: [],
   present: [createItem(1)],
   future: [],
+  revision: 1,
 };
 
 function commit(state, nextPresent) {
@@ -41,34 +45,33 @@ function commit(state, nextPresent) {
     past: [...state.past, state.present],
     present: nextPresent,
     future: [],
+    revision: state.revision + 1,
   };
 }
 
 function historyReducer(state, action) {
   switch (action.type) {
     case 'ADD':
-      return commit(state, [
-        ...state.present,
-        action.item,
-      ]);
+      return commit(state, [...state.present, action.item]);
 
     case 'UPDATE': {
-      const existing = state.present.find(
+      const index = state.present.findIndex(
         item => item.id === action.id
       );
 
-      if (!existing || existing.value === action.value) {
+      if (index === -1) return state;
+
+      if (state.present[index].value === action.value) {
         return state;
       }
 
-      return commit(
-        state,
-        state.present.map(item =>
-          item.id === action.id
-            ? { ...item, value: action.value }
-            : item
-        )
+      const nextPresent = state.present.map(item =>
+        item.id === action.id
+          ? { ...item, value: action.value }
+          : item
       );
+
+      return commit(state, nextPresent);
     }
 
     case 'REMOVE':
@@ -83,20 +86,26 @@ function historyReducer(state, action) {
     case 'UNDO': {
       if (state.past.length === 0) return state;
 
+      const previous = state.past[state.past.length - 1];
+
       return {
         past: state.past.slice(0, -1),
-        present: state.past[state.past.length - 1],
+        present: previous,
         future: [state.present, ...state.future],
+        revision: state.revision + 1,
       };
     }
 
     case 'REDO': {
       if (state.future.length === 0) return state;
 
+      const next = state.future[0];
+
       return {
         past: [...state.past, state.present],
-        present: state.future[0],
+        present: next,
         future: state.future.slice(1),
+        revision: state.revision + 1,
       };
     }
 
@@ -105,24 +114,7 @@ function historyReducer(state, action) {
   }
 }
 
-function formatValue(value) {
-  return Number(value.toPrecision(7)).toString();
-}
-
-function getSliderRange(value) {
-  const radius = Math.max(10, Math.abs(value) * 2);
-
-  return {
-    min: Math.min(-10, value - radius),
-    max: Math.max(10, value + radius),
-    step: 0.1,
-  };
-}
-
-function PlotterSidebar({
-  compiler,
-  onItemsChange,
-}) {
+function PlotterSidebar({ compiler, onItemsChange }) {
   const [history, dispatch] = useReducer(
     historyReducer,
     initialState
@@ -133,53 +125,57 @@ function PlotterSidebar({
   const [collapsed, setCollapsed] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [parameters, setParameters] = useState([]);
+  const [sliderVersion, setSliderVersion] = useState(0);
+  const [parameterVersion, setParameterVersion] = useState(0);
 
   const items = history.present;
+  const syncVersion = history.revision + sliderVersion;
 
-  const workspace = compiler.getWorkspace();
+  // Synchronize workspace symbols and assignment declarations synchronously
+  // before child PlotterItems compile against the workspace.
+  const syncedState = useMemo(() => {
+    syncWorkspace({
+      compiler,
+      items,
+      manualSliders: parameters,
+    });
 
-  /*
-   * Synchronize expression items with PlotterSpace.
-   */
+    return {
+      items,
+      symbolVersion: syncVersion,
+      parameterVersion,
+    };
+  }, [compiler, items, parameters, syncVersion, parameterVersion]);
+
   useEffect(() => {
-    onItemsChange?.(items);
-  }, [items, onItemsChange]);
+    onItemsChange?.(syncedState.items, {
+      symbolVersion: syncedState.symbolVersion,
+      parameterVersion: syncedState.parameterVersion,
+    });
+  }, [syncedState, onItemsChange]);
 
-  /*
-   * Notify the parent that the shared mathematical workspace
-   * has changed. A new item array triggers graph recompilation.
-   */
-  const notifyGraph = useCallback(() => {
-    onItemsChange?.(
-      history.present.map(item => ({ ...item }))
-    );
-  }, [history.present, onItemsChange]);
+  const notifyParameterChange = () => {
+    setParameterVersion(previous => previous + 1);
+  };
 
-  /*
-   * Add a global parameter.
-   *
-   * The parameter exists in both:
-   * 1. ParameterStore: holds its current numerical value.
-   * 2. SymbolTable: makes the identifier visible to semantic analysis.
-   */
-  const addSlider = useCallback((rawName) => {
-    const name = rawName.trim();
+  // ==========================================
+  // Parameter management
+  // ==========================================
 
-    if (!/^[a-zA-Z_][a-zA-Z_0-9]*$/.test(name)) {
+  const addSlider = rawName => {
+    const name = String(rawName ?? '').trim();
+    const workspace = compiler.getWorkspace();
+
+    if (!canRegisterSliderName(name, workspace)) {
       return false;
     }
 
-    // Do not override existing variables, functions or builtins.
-    if (workspace.hasSymbol(name)) {
-      return false;
-    }
-
-    const initialValue = 1;
-    const range = getSliderRange(initialValue);
+    const value = 1;
+    const range = getSliderRange(value);
 
     workspace.parameterStore.register(name, {
-      value: initialValue,
-      defaultValue: initialValue,
+      value,
+      defaultValue: value,
       min: range.min,
       max: range.max,
       step: range.step,
@@ -187,83 +183,78 @@ function PlotterSidebar({
 
     workspace.symbolTable.set(name, {
       kind: 'parameter',
-      defaultValue: initialValue,
+      defaultValue: value,
       mutable: true,
       builtin: false,
     });
 
-    setParameters(current => [
-      ...current,
-      {
-        name,
-        value: initialValue,
-        defaultValue: initialValue,
-        min: range.min,
-        max: range.max,
-        step: range.step,
-      },
-    ]);
+    setParameters(previous => {
+      if (previous.some(parameter => parameter.name === name)) {
+        return previous;
+      }
 
-    notifyGraph();
+      return [
+        ...previous,
+        {
+          name,
+          value,
+          ...range,
+        },
+      ];
+    });
+
+    setSliderVersion(previous => previous + 1);
+    setParameterVersion(previous => previous + 1);
 
     return true;
-  }, [workspace, notifyGraph]);
+  };
 
-  /*
-   * Update a global parameter.
-   *
-   * Every expression using this identifier will now evaluate
-   * with the same updated value.
-   */
-  const updateSlider = useCallback((name, nextValue) => {
-    const existing = parameters.find(
-      parameter => parameter.name === name
+  const updateSlider = (name, nextValue) => {
+    const workspace = compiler.getWorkspace();
+
+    const updated = workspace.setParameterValue(
+      name,
+      nextValue
     );
 
-    if (!existing || !Number.isFinite(nextValue)) {
-      return;
-    }
+    if (!updated) return;
 
-    workspace.setParameterValue(name, nextValue);
+    const currentParam = workspace.getParameter(name);
+    const resolvedValue = currentParam ? currentParam.value : nextValue;
 
-    setParameters(current =>
-      current.map(parameter =>
+    setParameters(previous =>
+      previous.map(parameter =>
         parameter.name === name
-          ? { ...parameter, value: nextValue }
+          ? { ...parameter, value: resolvedValue }
           : parameter
       )
     );
 
-    notifyGraph();
-  }, [parameters, workspace, notifyGraph]);
+    setSliderVersion(previous => previous + 1);
+    setParameterVersion(previous => previous + 1);
+  };
 
-  /*
-   * Remove a parameter from the shared workspace.
-   */
-  const removeSlider = useCallback((name) => {
-    const existingSymbol = workspace.getSymbol(name);
+  const removeSlider = name => {
+    const workspace = compiler.getWorkspace();
+    const symbol = workspace.getSymbol(name);
 
-    if (
-      !existingSymbol ||
-      existingSymbol.kind !== 'parameter' ||
-      existingSymbol.builtin
-    ) {
-      return;
-    }
+    if (!symbol || symbol.kind !== 'parameter') return;
 
     workspace.parameterStore.delete(name);
-    workspace.removeSymbol(name);
+    workspace.symbolTable.delete(name);
 
-    setParameters(current =>
-      current.filter(parameter => parameter.name !== name)
+    setParameters(previous =>
+      previous.filter(parameter => parameter.name !== name)
     );
 
-    notifyGraph();
-  }, [workspace, notifyGraph]);
+    setSliderVersion(previous => previous + 1);
+    setParameterVersion(previous => previous + 1);
+  };
 
-  /*
-   * Item operations.
-   */
+  // ==========================================
+  // Expression management
+  // ==========================================
+
   const addItem = () => {
     dispatch({
       type: 'ADD',
@@ -271,19 +262,12 @@ function PlotterSidebar({
     });
   };
 
-  const updateItem = (id, value) => {
-    dispatch({
-      type: 'UPDATE',
-      id,
-      value,
-    });
+  const removeItem = id => {
+    dispatch({ type: 'REMOVE', id });
   };
 
-  const removeItem = id => {
-    dispatch({
-      type: 'REMOVE',
-      id,
-    });
+  const updateItem = (id, value) => {
+    dispatch({ type: 'UPDATE', id, value });
   };
 
   const undo = () => {
@@ -304,286 +288,163 @@ function PlotterSidebar({
     setSettingsOpen(false);
   };
 
+  // ==========================================
+  // Render
+  // ==========================================
+
   return (
-    <>
-      <style>{`
-        .plotter-parameters {
-          padding: 12px 14px;
-          border-bottom: 1px solid var(
-            --border-color,
-            rgba(128, 128, 128, .15)
-          );
-        }
+    <div
+      className={
+        collapsed
+          ? 'plotter-sidebar collapsed'
+          : 'plotter-sidebar'
+      }
+    >
+      <div className="sidebar-actions">
 
-        .plotter-parameters-header {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          margin-bottom: 8px;
-          color: var(--text-secondary, #929292);
-          font-size: 11px;
-          font-weight: 600;
-          letter-spacing: .04em;
-          text-transform: uppercase;
-        }
-
-        .plotter-parameters-count {
-          min-width: 19px;
-          padding: 2px 6px;
-          border-radius: 10px;
-          background: rgba(128, 128, 128, .1);
-          text-align: center;
-          font-size: 10px;
-        }
-
-        .plotter-parameter-row {
-          display: flex;
-          flex-direction: column;
-          gap: 7px;
-          padding: 9px 0;
-        }
-
-        .plotter-parameter-info {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 10px;
-        }
-
-        .plotter-parameter-name {
-          color: var(--text-primary, #e5e5e5);
-          font-family: 'JetBrains Mono', monospace;
-          font-size: 13px;
-          font-weight: 600;
-        }
-
-        .plotter-parameter-value {
-          color: var(--text-primary, #e5e5e5);
-          font-family: 'JetBrains Mono', monospace;
-          font-size: 12px;
-          font-weight: 600;
-          font-variant-numeric: tabular-nums;
-        }
-
-        .plotter-parameter-remove {
-          width: 23px;
-          height: 23px;
-          padding: 0;
-          display: grid;
-          place-items: center;
-          border: none;
-          border-radius: 5px;
-          background: transparent;
-          color: var(--text-secondary, #888);
-          cursor: pointer;
-        }
-
-        .plotter-parameter-remove:hover {
-          background: rgba(220, 80, 80, .12);
-          color: #e47777;
-        }
-
-        .plotter-parameter-row input[type="range"] {
-          width: 100%;
-          height: 4px;
-          margin: 4px 0;
-          accent-color: var(--primary-color, #579BFF);
-          cursor: pointer;
-        }
-
-        .plotter-parameter-range {
-          display: flex;
-          justify-content: space-between;
-          color: var(--text-secondary, #888);
-          font-family: 'JetBrains Mono', monospace;
-          font-size: 9px;
-          font-variant-numeric: tabular-nums;
-        }
-
-        .plotter-parameters-empty {
-          padding: 9px 0;
-          color: var(--text-secondary, #888);
-          font-size: 11px;
-          line-height: 1.6;
-        }
-      `}</style>
-
-      <div
-        className={
-          collapsed
-            ? 'plotter-sidebar collapsed'
-            : 'plotter-sidebar'
-        }
-      >
-        {/* Main sidebar toolbar */}
-        <div className="sidebar-actions">
-
-          <div className="sidebar-action">
-            <button
-              type="button"
-              onClick={addItem}
-              title="Add expression"
-              aria-label="Add expression"
-            >
-              <Plus />
-            </button>
-          </div>
-
-          <div className="sidebar-action sidebar-action-large">
-            <button
-              type="button"
-              onClick={undo}
-              disabled={history.past.length === 0}
-              title="Undo"
-              aria-label="Undo"
-            >
-              <Undo2 />
-            </button>
-
-            <button
-              type="button"
-              onClick={redo}
-              disabled={history.future.length === 0}
-              title="Redo"
-              aria-label="Redo"
-            >
-              <Redo2 />
-            </button>
-          </div>
-
-          <div className="sidebar-action sidebar-action-large">
-            <button
-              type="button"
-              onClick={() => setSettingsOpen(previous => !previous)}
-              title="Settings"
-              aria-label="Settings"
-              aria-expanded={settingsOpen}
-            >
-              <Settings />
-            </button>
-
-            <button
-              type="button"
-              onClick={toggleCollapsed}
-              title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-              aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            >
-              {collapsed ? <ChevronsRight /> : <ChevronsLeft />}
-            </button>
-          </div>
-
+        <div className="sidebar-action">
+          <button
+            type="button"
+            onClick={addItem}
+            title="Add expression"
+            aria-label="Add expression"
+          >
+            <Plus />
+          </button>
         </div>
 
-        {/* Sidebar settings */}
-        {settingsOpen && !collapsed && (
-          <div className="sidebar-settings">
-            <h4>Plotter settings</h4>
+        <div className="sidebar-action sidebar-action-large">
+          <button
+            type="button"
+            onClick={undo}
+            disabled={history.past.length === 0}
+            title="Undo"
+            aria-label="Undo"
+          >
+            <Undo2 />
+          </button>
 
-            <p>
-              {items.length}{' '}
-              {items.length === 1 ? 'item' : 'items'}
-            </p>
+          <button
+            type="button"
+            onClick={redo}
+            disabled={history.future.length === 0}
+            title="Redo"
+            aria-label="Redo"
+          >
+            <Redo2 />
+          </button>
+        </div>
 
-            <button
-              type="button"
-              onClick={clearItems}
-              disabled={items.length === 0}
-            >
-              Clear all items
-            </button>
-          </div>
-        )}
+        <div className="sidebar-action sidebar-action-large">
+          <button
+            type="button"
+            onClick={() => setSettingsOpen(previous => !previous)}
+            title="Settings"
+            aria-label="Settings"
+            aria-expanded={settingsOpen}
+          >
+            <Settings />
+          </button>
 
-        {/* Global parameter panel */}
-        {!collapsed && (
-          <section className="plotter-parameters">
+          <button
+            type="button"
+            onClick={toggleCollapsed}
+            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          >
+            {collapsed ? <ChevronsRight /> : <ChevronsLeft />}
+          </button>
+        </div>
+      </div>
 
-            <div className="plotter-parameters-header">
-              <span>Parameters</span>
+      {settingsOpen && !collapsed && (
+        <div className="sidebar-settings">
+          <h4>Plotter settings</h4>
 
-              <span className="plotter-parameters-count">
-                {parameters.length}
-              </span>
-            </div>
+          <p>
+            {items.length} {items.length === 1 ? 'item' : 'items'}
+          </p>
 
-            {parameters.length === 0 ? (
-              <div className="plotter-parameters-empty">
-                Undefined identifiers can be added here as sliders
-                from an expression.
-              </div>
-            ) : (
-              parameters.map(parameter => (
-                <div
-                  className="plotter-parameter-row"
-                  key={parameter.name}
-                >
-                  <div className="plotter-parameter-info">
-                    <span className="plotter-parameter-name">
-                      {parameter.name}
-                    </span>
+          <button
+            type="button"
+            onClick={clearItems}
+            disabled={items.length === 0}
+          >
+            Clear all items
+          </button>
+        </div>
+      )}
 
-                    <div
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 7,
-                      }}
+      {!collapsed && parameters.length > 0 && (
+        <div className="sidebar-parameters">
+          <h4>Parameters</h4>
+
+          {parameters.map(parameter => {
+            const liveParam = compiler.getWorkspace().getParameter(parameter.name) ?? parameter;
+            return (
+              <div
+                key={parameter.name}
+                className="sidebar-parameter"
+              >
+                <div className="sidebar-parameter-heading">
+                  <span className="sidebar-parameter-name">
+                    {parameter.name}
+                  </span>
+
+                  <div className="sidebar-parameter-controls">
+                    <output className="sidebar-parameter-value">
+                      {Number(liveParam.value.toPrecision(7))}
+                    </output>
+
+                    <button
+                      type="button"
+                      onClick={() => removeSlider(parameter.name)}
+                      title={`Remove parameter ${parameter.name}`}
+                      aria-label={`Remove parameter ${parameter.name}`}
                     >
-                      <output className="plotter-parameter-value">
-                        {formatValue(parameter.value)}
-                      </output>
-
-                      <button
-                        type="button"
-                        className="plotter-parameter-remove"
-                        title={`Remove slider ${parameter.name}`}
-                        aria-label={`Remove slider ${parameter.name}`}
-                        onClick={() => removeSlider(parameter.name)}
-                      >
-                        <X size={13} />
-                      </button>
-                    </div>
-                  </div>
-
-                  <input
-                    type="range"
-                    min={parameter.min}
-                    max={parameter.max}
-                    step={parameter.step}
-                    value={parameter.value}
-                    onChange={event =>
-                      updateSlider(
-                        parameter.name,
-                        Number(event.target.value)
-                      )
-                    }
-                    aria-label={`Adjust parameter ${parameter.name}`}
-                  />
-
-                  <div className="plotter-parameter-range">
-                    <span>{formatValue(parameter.min)}</span>
-                    <span>{formatValue(parameter.max)}</span>
+                      ×
+                    </button>
                   </div>
                 </div>
-              ))
-            )}
 
-          </section>
-        )}
+                <input
+                  type="range"
+                  min={liveParam.min}
+                  max={liveParam.max}
+                  step={liveParam.step}
+                  value={liveParam.value}
+                  onChange={event =>
+                    updateSlider(
+                      parameter.name,
+                      Number(event.target.value)
+                    )
+                  }
+                  aria-label={`Adjust parameter ${parameter.name}`}
+                />
 
-        {/* Expression list */}
-        {!collapsed && (
-          <PlotterItemList
-            items={items}
-            compiler={compiler}
-            onItemChange={updateItem}
-            onItemRemove={removeItem}
-            onAddSlider={addSlider}
-          />
-        )}
+                <div className="sidebar-parameter-range">
+                  <span>{liveParam.min}</span>
+                  <span>{liveParam.max}</span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
 
-      </div>
-    </>
+      {!collapsed && (
+        <PlotterItemList
+          items={items}
+          compiler={compiler}
+          symbolVersion={syncVersion}
+          parameterVersion={parameterVersion}
+          onItemChange={updateItem}
+          onItemRemove={removeItem}
+          onParameterChange={notifyParameterChange}
+          onAddSlider={addSlider}
+        />
+      )}
+    </div>
   );
 }
 

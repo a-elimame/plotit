@@ -114,6 +114,24 @@ const BUILTIN_FUNCTIONS: Record<string, [number, number]> = {
 };
 
 
+const RESERVED_KEYWORDS = new Set([
+  'diff',
+  'integrate',
+  'sum',
+  'prod',
+  'product',
+]);
+
+export function isReservedIdentifier(name: string): boolean {
+  return (
+    name === 'x' ||
+    Object.prototype.hasOwnProperty.call(BUILTIN_CONSTANTS, name) ||
+    Object.prototype.hasOwnProperty.call(BUILTIN_FUNCTIONS, name) ||
+    RESERVED_KEYWORDS.has(name)
+  );
+}
+
+
 /* ==========================================
    Semantic analyzer
 ========================================== */
@@ -516,13 +534,32 @@ export default class SemanticAnalyzer {
     }
 
 
+    const rhsScope = existing
+      ? new Set<string>()
+      : new Set<string>([name]);
+
+    if (!existing && !this.allowImplicitParameters) {
+      // Allow self-reference check to report UNDEFINED_IDENTIFIER cleanly
+      rhsScope.delete(name);
+    }
+
     this.analyzeExpression(
       value,
-      new Set(),
+      rhsScope,
       symbols,
       diagnostics,
       parameters
     );
+
+    if (!existing && rhsScope.has(name) && this.containsIdentifier(value, name)) {
+      this.report(
+        diagnostics,
+        'UNDEFINED_IDENTIFIER',
+        `Identifier '${name}' has not been defined.`,
+        name
+      );
+      return;
+    }
 
 
     symbols.set(name, {
@@ -533,6 +570,42 @@ export default class SemanticAnalyzer {
 
     parameters.delete(name);
 
+  }
+
+  private containsIdentifier(node: ExpressionNode, target: string): boolean {
+    switch (node.kind) {
+      case 'NumberLiteral':
+        return false;
+      case 'Identifier':
+        return node.name === target;
+      case 'UnaryExpression':
+      case 'Factorial':
+        return this.containsIdentifier(node.operand, target);
+      case 'BinaryExpression':
+      case 'Comparison':
+        return (
+          this.containsIdentifier(node.left, target) ||
+          this.containsIdentifier(node.right, target)
+        );
+      case 'FunctionCall':
+        return node.arguments.some(arg => this.containsIdentifier(arg, target));
+      case 'IndexExpression':
+        return (
+          this.containsIdentifier(node.object, target) ||
+          this.containsIdentifier(node.index, target)
+        );
+      case 'Derivative':
+      case 'IndefiniteIntegral':
+        return node.variable === target || this.containsIdentifier(node.expression, target);
+      case 'DefiniteIntegral':
+      case 'SummationExpression':
+      case 'FiniteProductExpression':
+        return (
+          this.containsIdentifier(node.lowerBound, target) ||
+          this.containsIdentifier(node.upperBound, target) ||
+          (node.variable !== target && this.containsIdentifier(node.expression, target))
+        );
+    }
   }
 
 
@@ -755,6 +828,30 @@ export default class SemanticAnalyzer {
 
         }
 
+        const varSymbol = symbols.get(node.variable);
+
+        if (
+          !localScope.has(node.variable) &&
+          (varSymbol?.kind === 'constant' ||
+            varSymbol?.kind === 'function' ||
+            RESERVED_KEYWORDS.has(node.variable))
+        ) {
+          this.report(
+            diagnostics,
+            'RESERVED_VARIABLE',
+            `Cannot differentiate with respect to reserved identifier '${node.variable}'.`,
+            node.variable
+          );
+          return;
+        }
+
+        this.analyzeIdentifier(
+          node.variable,
+          localScope,
+          symbols,
+          diagnostics,
+          parameters
+        );
 
         const derivativeScope = new Set([
           ...localScope,
@@ -780,6 +877,31 @@ export default class SemanticAnalyzer {
       ================================== */
 
       case 'IndefiniteIntegral': {
+
+        const varSymbol = symbols.get(node.variable);
+
+        if (
+          !localScope.has(node.variable) &&
+          (varSymbol?.kind === 'constant' ||
+            varSymbol?.kind === 'function' ||
+            RESERVED_KEYWORDS.has(node.variable))
+        ) {
+          this.report(
+            diagnostics,
+            'RESERVED_VARIABLE',
+            `Cannot integrate with respect to reserved identifier '${node.variable}'.`,
+            node.variable
+          );
+          return;
+        }
+
+        this.analyzeIdentifier(
+          node.variable,
+          localScope,
+          symbols,
+          diagnostics,
+          parameters
+        );
 
         const integralScope = new Set([
           ...localScope,

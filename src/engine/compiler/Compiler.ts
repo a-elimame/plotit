@@ -288,15 +288,26 @@ export default class Compiler {
     }
 
 
-    // Register discovered symbols and parameters.
+    // Snapshot workspace state so failed evaluations do not leave
+    // partial mutations (e.g. undefined variables from `b := 1/0`).
+    const previousSymbols = this.workspace.symbolTable.clone();
+    const previousParameters = this.workspace.parameterStore.clone();
 
-    this.workspace.symbolTable.commitAnalysis(
-      semanticResult.symbols
-    );
-
-    this.workspace.parameterStore.registerMany(
-      semanticResult.parameters
-    );
+    // Register discovered implicit parameters needed for evaluation,
+    // without clobbering existing variable/parameter values before RHS runs.
+    for (const parameter of semanticResult.parameters) {
+      if (!this.workspace.symbolTable.has(parameter.name)) {
+        this.workspace.symbolTable.set(parameter.name, {
+          kind: 'parameter',
+          defaultValue: parameter.defaultValue,
+          mutable: true,
+          builtin: false,
+        });
+      }
+      this.workspace.parameterStore.register(parameter.name, {
+        defaultValue: parameter.defaultValue,
+      });
+    }
 
 
     // ======================================
@@ -308,6 +319,12 @@ export default class Compiler {
     );
 
     if (!evaluationResult.success) {
+      this.workspace.symbolTable.commitAnalysis(previousSymbols.toMap());
+      this.workspace.parameterStore.clear();
+      for (const [, param] of previousParameters.entries()) {
+        this.workspace.parameterStore.register(param.name, param);
+      }
+
       return {
         success: false,
         values: evaluationResult.values,
@@ -320,6 +337,14 @@ export default class Compiler {
           : [],
         parameters: semanticResult.parameters,
       };
+    }
+
+    // Ensure non-builtin analyzed symbols (e.g. builtins cache) don't drop
+    // values set during evaluateStatement.
+    for (const [name, symbol] of semanticResult.symbols) {
+      if (!this.workspace.symbolTable.has(name)) {
+        this.workspace.symbolTable.set(name, { ...symbol });
+      }
     }
 
     return {

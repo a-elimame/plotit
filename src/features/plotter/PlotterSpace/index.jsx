@@ -9,6 +9,7 @@ import {
 import { Home, Minus, Plus } from 'lucide-react';
 
 import Evaluator from '../../../engine/evaluator/Evaluator.ts';
+import { getExpressionColor } from '../expressionColors.js';
 
 import './index.css';
 
@@ -101,15 +102,6 @@ function drawGraph(canvas, width, height, series, view) {
   const textColor =
     styles.getPropertyValue('--text-secondary').trim() ||
     '#888888';
-
-  const palette = [
-    '#379c37',
-    '#5b8def',
-    '#d97757',
-    '#a56cf5',
-    '#e05d87',
-    '#c49a36',
-  ];
 
   const plot = {
     left: MARGINS.left,
@@ -233,11 +225,9 @@ function drawGraph(canvas, width, height, series, view) {
   );
   context.clip();
 
-  for (let index = 0; index < series.length; index++) {
-    const currentSeries = series[index];
-
+  for (const currentSeries of series) {
     context.beginPath();
-    context.strokeStyle = palette[index % palette.length];
+    context.strokeStyle = currentSeries.color;
     context.lineWidth = 2;
     context.lineCap = 'round';
     context.lineJoin = 'round';
@@ -252,7 +242,7 @@ function drawGraph(canvas, width, height, series, view) {
         continue;
       }
 
-      // Avoid connecting points across discontinuities.
+      // Avoid connecting points across discontinuities or asymptotes.
       if (
         previousPoint &&
         Math.abs(point.y - previousPoint.y) > yRange * 2.5
@@ -310,7 +300,12 @@ function zoomView(view, factor, anchorX, anchorY) {
   };
 }
 
-function PlotterSpace({ compiler, items = [] }) {
+function PlotterSpace({
+  compiler,
+  items = [],
+  symbolVersion = 0,
+  parameterVersion = 0,
+}) {
   const containerRef = useRef(null);
   const canvasRef = useRef(null);
   const dragRef = useRef(null);
@@ -324,7 +319,7 @@ function PlotterSpace({ compiler, items = [] }) {
   const [isDragging, setIsDragging] = useState(false);
 
   const evaluator = useMemo(
-    () => new Evaluator(compiler.workspace),
+    () => new Evaluator(compiler.getWorkspace()),
     [compiler]
   );
 
@@ -364,17 +359,12 @@ function PlotterSpace({ compiler, items = [] }) {
           return [];
         }
 
-        if (compilation.parameters?.length) {
-          compiler.workspace.parameterStore.registerMany(
-            compilation.parameters
-          );
-        }
-
         const statement = compilation.ast.body?.[0];
 
         if (statement?.kind === 'ExpressionStatement') {
           return [{
             id: item.id,
+            color: getExpressionColor(item.id),
             expression: statement.expression,
             variable: 'x',
           }];
@@ -388,6 +378,7 @@ function PlotterSpace({ compiler, items = [] }) {
         ) {
           return [{
             id: item.id,
+            color: getExpressionColor(item.id),
             expression: statement.body,
             variable: statement.parameters[0],
           }];
@@ -399,7 +390,9 @@ function PlotterSpace({ compiler, items = [] }) {
         return [];
       }
     });
-  }, [items, compiler]);
+    // symbolVersion triggers recompilation when workspace symbols change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [items, compiler, symbolVersion]);
 
   // Numerically sample every expression over the visible X range.
   const sampledSeries = useMemo(() => {
@@ -410,7 +403,7 @@ function PlotterSpace({ compiler, items = [] }) {
       Math.min(1800, Math.round(size.width * 1.5))
     );
 
-    return expressions.map(({ id, expression, variable }) => {
+    return expressions.map(({ id, color, expression, variable }) => {
       const points = [];
 
       for (let i = 0; i <= sampleCount; i++) {
@@ -437,15 +430,19 @@ function PlotterSpace({ compiler, items = [] }) {
 
       return {
         id,
+        color,
         points,
       };
     });
+    // parameterVersion ensures graph curves update when parameter sliders move.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     expressions,
     evaluator,
     size.width,
     view.xMin,
     view.xMax,
+    parameterVersion,
   ]);
 
   // Observe the graph container's actual size.

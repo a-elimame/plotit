@@ -15,7 +15,6 @@
   min-width: 0;
 }
 
-/* Small, restrained expression identity. */
 .expression-editor-header {
   display: flex;
   align-items: center;
@@ -30,8 +29,6 @@
   color: var(--text-secondary, #929292);
   font-size: 11px;
   font-weight: 500;
-  letter-spacing: 0.015em;
-  text-transform: none;
 }
 
 .expression-editor-label::before {
@@ -43,8 +40,10 @@
   background: var(--expression-accent, #5b8def);
 }
 
-/* Quiet status text, without attention-grabbing badges. */
 .expression-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   padding: 0;
   border: none;
   background: transparent;
@@ -57,34 +56,31 @@
 }
 
 .expression-status.valid {
-  color: #80ad92;
+  color: #16a34a;
 }
 
 .expression-status.invalid {
-  color: #cc8585;
+  color: #dc2626;
 }
 
-/* A single, understated mathematical input surface. */
-.expression-input-shell {
-  width: 100%;
-  min-width: 0;
-  min-height: 44px;
+/* Mathematical input */
+
+.expression-math-container {
   display: flex;
   align-items: center;
-  padding: 8px 10px;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
   overflow-x: auto;
-
   border: 1px solid transparent;
-  border-radius: 6px;
-
+  border-radius: 7px;
   background: transparent;
-
   transition:
     background 140ms ease,
     border-color 140ms ease;
 }
 
-.expression-input-shell:focus-within {
+.expression-math-container:focus-within {
   background: color-mix(
     in srgb,
     var(--expression-accent, #5b8def) 4%,
@@ -93,100 +89,229 @@
 
   border-color: color-mix(
     in srgb,
-    var(--expression-accent, #5b8def) 28%,
+    var(--expression-accent, #5b8def) 34%,
     transparent
   );
-
-  box-shadow: none;
 }
 
-.expression-input-shell.invalid {
-  border-color: transparent;
-}
-
-.expression-input-shell.invalid:focus-within {
-  border-color: rgba(204, 133, 133, 0.45);
-}
-
-.expression-editable {
+.expression-math-container .math-expression-view {
   width: 100%;
-  min-width: max-content;
-  min-height: 25px;
-  outline: none;
-
-  white-space: pre;
-  color: var(--text-primary, #e6e6e6);
-  caret-color: var(--expression-accent, #5b8def);
+  min-width: 0;
+  color: var(--expression-accent, #5b8def);
 }
 
-.expression-editable.is-editing {
-  font-family:
-    'KaTeX_Main',
-    'Cambria Math',
-    'STIX Two Math',
-    'Times New Roman',
-    serif;
-
-  font-size: 19px;
-  font-weight: 400;
-  line-height: 1.5;
+.expression-math-container math-field {
+  width: 100%;
+  min-width: 0;
+  min-height: 45px;
+  color: var(--expression-accent, #5b8def);
+  font-size: 21px;
 }
 
-.expression-editable.is-rendered {
+/* Status icon */
+
+.expression-action-button {
+  display: grid !important;
+  place-items: center !important;
+  width: 27px !important;
+  height: 27px !important;
+  min-width: 27px !important;
+  padding: 0 !important;
+  border: 1px solid var(--expression-accent, #5b8def) !important;
+  border-radius: 50% !important;
+  background: var(--expression-accent, #5b8def) !important;
+  color: #fff !important;
+  box-shadow: none !important;
+  cursor: default;
+}
+
+.expression-action-button svg {
+  width: 14px;
+  height: 14px;
+  color: #fff !important;
+  stroke: #fff !important;
+}
+
+/* Computed result */
+
+.expression-result {
   display: flex;
   align-items: center;
-  font-size: 19px;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 11px;
+  margin-top: 3px;
+  border: 1px solid rgba(128, 128, 128, 0.14);
+  border-radius: 7px;
+  background: rgba(128, 128, 128, 0.045);
+}
+
+.expression-result-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--text-secondary, #929292);
+  font-size: 11px;
+}
+
+.expression-result-label svg {
+  flex-shrink: 0;
+  color: var(--expression-accent, #5b8def);
+}
+
+.expression-result-value {
+  color: var(--text-primary, #e5e5e5);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+
+/* Derivative information */
+
+.expression-derivative-info {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 10px;
+  margin-top: 3px;
+  border: 1px solid color-mix(
+    in srgb,
+    var(--expression-accent, #5b8def) 15%,
+    transparent
+  );
+  border-radius: 7px;
+  background: color-mix(
+    in srgb,
+    var(--expression-accent, #5b8def) 5%,
+    transparent
+  );
+  color: var(--text-secondary, #929292);
+  font-size: 11px;
+}
+
+.expression-derivative-info svg {
+  flex-shrink: 0;
+  color: var(--expression-accent, #5b8def);
+}
+
+.expression-derivative-variable {
+  color: var(--expression-accent, #5b8def);
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 600;
+}
+
+/* Compilation error */
+
+.expression-error {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 10px 11px;
+  margin-top: 4px;
+  border: 1px solid rgba(228, 119, 119, 0.2);
+  border-radius: 7px;
+  background: rgba(228, 119, 119, 0.055);
+}
+
+.expression-error-message {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  color: #b91c1c;
+  font-size: 11px;
   line-height: 1.5;
-  cursor: text;
+  overflow-wrap: anywhere;
 }
 
-.expression-editable:empty::before {
-  content: attr(data-placeholder);
-  color: var(--text-secondary, #858585);
-  opacity: 0.55;
-  font-family: inherit;
-  font-size: 15px;
-  font-weight: 400;
-  pointer-events: none;
+.expression-error-message svg {
+  flex-shrink: 0;
+  margin-top: 1px;
 }
 
-/*
- * No rainbow syntax highlighting.
- * The expression color belongs to the expression row,
- * not individual characters.
- */
-.expression-token.number,
-.expression-token.function,
-.expression-token.constant,
-.expression-token.variable,
-.expression-token.operator,
-.expression-token.punctuation,
-.expression-token.other {
-  color: inherit;
-  font-weight: 400;
+.expression-error-message code {
+  color: #991b1b;
+  font-family: 'JetBrains Mono', monospace;
 }
 
-.expression-token.function {
-  font-style: normal;
+.expression-add-parameter {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 9px;
+  border: 1px solid rgba(22, 163, 74, 0.38);
+  border-radius: 5px;
+  background: rgba(22, 163, 74, 0.1);
+  color: #15803d;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 120ms ease,
+    border-color 120ms ease;
 }
 
-.expression-token.variable {
-  font-style: italic;
+.expression-add-parameter:hover {
+  background: rgba(22, 163, 74, 0.18);
+  border-color: rgba(22, 163, 74, 0.6);
 }
 
-.expression-token.number,
-.expression-token.operator,
-.expression-token.punctuation {
-  font-style: normal;
+.expression-add-parameter:focus-visible {
+  outline: 2px solid #16a34a;
+  outline-offset: 2px;
 }
 
-.expression-editable.is-rendered .katex {
-  color: var(--text-primary, #e6e6e6);
-  font-size: 1.08em;
+/* Assignment parameter */
+
+.expression-parameter {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 8px 10px 5px;
+  margin-top: 2px;
+  border-top: 1px solid rgba(128, 128, 128, 0.13);
 }
 
-.expression-editable.is-rendered .katex-display {
-  margin: 0;
+.expression-parameter-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--text-secondary, #929292);
+  font-size: 11px;
+}
+
+.expression-parameter-name {
+  color: var(--expression-accent, #5b8def);
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 600;
+}
+
+.expression-parameter-value {
+  color: var(--text-primary, #e5e5e5);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.expression-parameter input[type="range"] {
+  width: 100%;
+  height: 4px;
+  margin: 4px 0;
+  accent-color: var(--expression-accent, #5b8def);
+  cursor: pointer;
+}
+
+.expression-parameter-range {
+  display: flex;
+  justify-content: space-between;
+  color: var(--text-secondary, #888);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  font-variant-numeric: tabular-nums;
 }
 
 @media (max-width: 520px) {
@@ -194,8 +319,7 @@
     padding: 9px 10px;
   }
 
-  .expression-editable.is-editing,
-  .expression-editable.is-rendered {
-    font-size: 17px;
+  .expression-math-container math-field {
+    font-size: 18px;
   }
 }

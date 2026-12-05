@@ -40,9 +40,11 @@ function expectNumber(
     `${label}: Expected a number, received ${String(result.value)}`
   );
 
+  const numericValue = result.value as number;
+
   assert(
-    Math.abs(result.value - expected) <= tolerance,
-    `${label}: Expected ${expected}, received ${result.value}`
+    Math.abs(numericValue - expected) <= tolerance,
+    `${label}: Expected ${expected}, received ${numericValue}`
   );
 }
 
@@ -181,10 +183,9 @@ test('Numerical differentiation', () => {
 
   const statement = compilation.ast!.body[0];
 
-  assert(
-    statement.kind === 'ExpressionStatement',
-    'Expected an expression statement.'
-  );
+  if (statement.kind !== 'ExpressionStatement') {
+    throw new Error('Expected an expression statement.');
+  }
 
   const result = compiler.getEvaluator().evaluateAt(
     statement.expression,

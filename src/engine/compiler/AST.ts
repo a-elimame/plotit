@@ -1,7 +1,6 @@
-
-/* ==========================================
-   Program
-========================================== */
+// ==========================================
+// Program
+// ==========================================
 
 export interface ProgramNode {
   kind: 'Program';
@@ -9,9 +8,9 @@ export interface ProgramNode {
 }
 
 
-/* ==========================================
-   Statements
-========================================== */
+// ==========================================
+// Statements
+// ==========================================
 
 export type StatementNode =
   | ExpressionStatementNode
@@ -43,34 +42,17 @@ export interface FunctionDefinitionNode {
 
 export interface ConditionStatementNode {
   kind: 'ConditionStatement';
-  comparison: ComparisonNode;
+
+  // Both names are supported for compatibility with
+  // the parser/tree conversion layer.
+  condition?: ComparisonNode;
+  comparison?: ComparisonNode;
 }
 
 
-/* ==========================================
-   Comparison
-========================================== */
-
-export type ComparisonOperator =
-  | '='
-  | '!='
-  | '<'
-  | '>'
-  | '<='
-  | '>=';
-
-
-export interface ComparisonNode {
-  kind: 'Comparison';
-  operator: ComparisonOperator;
-  left: ExpressionNode;
-  right: ExpressionNode;
-}
-
-
-/* ==========================================
-   Expressions
-========================================== */
+// ==========================================
+// Expressions
+// ==========================================
 
 export type ExpressionNode =
   | NumberLiteralNode
@@ -84,12 +66,13 @@ export type ExpressionNode =
   | IndefiniteIntegralNode
   | DefiniteIntegralNode
   | SummationExpressionNode
-  | FiniteProductExpressionNode;
+  | FiniteProductExpressionNode
+  | ComparisonNode;
 
 
-/* ==========================================
-   Literals and identifiers
-========================================== */
+// ==========================================
+// Numbers and identifiers
+// ==========================================
 
 export interface NumberLiteralNode {
   kind: 'NumberLiteral';
@@ -104,13 +87,11 @@ export interface IdentifierNode {
 }
 
 
-/* ==========================================
-   Unary expressions
-========================================== */
+// ==========================================
+// Unary expressions
+// ==========================================
 
-export type UnaryOperator =
-  | '+'
-  | '-';
+export type UnaryOperator = '+' | '-';
 
 
 export interface UnaryExpressionNode {
@@ -120,9 +101,9 @@ export interface UnaryExpressionNode {
 }
 
 
-/* ==========================================
-   Binary expressions
-========================================== */
+// ==========================================
+// Binary expressions
+// ==========================================
 
 export type BinaryOperator =
   | '+'
@@ -141,20 +122,41 @@ export interface BinaryExpressionNode {
 }
 
 
-/* ==========================================
-   Function calls
-========================================== */
+// ==========================================
+// Comparisons
+// ==========================================
+
+export type ComparisonOperator =
+  | '='
+  | '!='
+  | '<'
+  | '>'
+  | '<='
+  | '>=';
+
+
+export interface ComparisonNode {
+  kind: 'Comparison';
+  operator: ComparisonOperator;
+  left: ExpressionNode;
+  right: ExpressionNode;
+}
+
+
+// ==========================================
+// Function calls
+// ==========================================
 
 export interface FunctionCallNode {
   kind: 'FunctionCall';
-  callee: string;
+  name: string;
   arguments: ExpressionNode[];
 }
 
 
-/* ==========================================
-   Factorial
-========================================== */
+// ==========================================
+// Factorial
+// ==========================================
 
 export interface FactorialNode {
   kind: 'Factorial';
@@ -162,9 +164,9 @@ export interface FactorialNode {
 }
 
 
-/* ==========================================
-   Indexing
-========================================== */
+// ==========================================
+// Indexing
+// ==========================================
 
 export interface IndexExpressionNode {
   kind: 'IndexExpression';
@@ -173,9 +175,9 @@ export interface IndexExpressionNode {
 }
 
 
-/* ==========================================
-   Differentiation
-========================================== */
+// ==========================================
+// Differentiation
+// ==========================================
 
 export interface DerivativeNode {
   kind: 'Derivative';
@@ -185,9 +187,9 @@ export interface DerivativeNode {
 }
 
 
-/* ==========================================
-   Indefinite integration
-========================================== */
+// ==========================================
+// Integration
+// ==========================================
 
 export interface IndefiniteIntegralNode {
   kind: 'IndefiniteIntegral';
@@ -195,10 +197,6 @@ export interface IndefiniteIntegralNode {
   variable: string;
 }
 
-
-/* ==========================================
-   Definite integration
-========================================== */
 
 export interface DefiniteIntegralNode {
   kind: 'DefiniteIntegral';
@@ -209,61 +207,27 @@ export interface DefiniteIntegralNode {
 }
 
 
-/* ==========================================
-   Finite summation
-========================================== */
+// ==========================================
+// Summation
+// ==========================================
 
-/**
- * Represents an inclusive finite summation.
- *
- * Example:
- *
- * sum(i^2, i, 1, 5)
- *
- * Corresponds to:
- *
- * Σ(i²), where i = 1, 2, 3, 4, 5.
- *
- * The index variable is locally scoped to this node.
- */
 export interface SummationExpressionNode {
   kind: 'SummationExpression';
-
   expression: ExpressionNode;
-
   variable: string;
-
   lowerBound: ExpressionNode;
-
   upperBound: ExpressionNode;
 }
 
 
-/* ==========================================
-   Finite product
-========================================== */
+// ==========================================
+// Finite product
+// ==========================================
 
-/**
- * Represents an inclusive finite product.
- *
- * Example:
- *
- * product(i, i, 1, 5)
- *
- * Corresponds to:
- *
- * Π(i), where i = 1, 2, 3, 4, 5.
- *
- * The index variable is locally scoped to this node.
- */
 export interface FiniteProductExpressionNode {
   kind: 'FiniteProductExpression';
-
   expression: ExpressionNode;
-
   variable: string;
-
   lowerBound: ExpressionNode;
-
   upperBound: ExpressionNode;
 }

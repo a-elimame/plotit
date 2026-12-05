@@ -1,7 +1,10 @@
 .plotter-sidebar{
   position:relative;
   width: 500px;
+  max-width: 100%;
   height: 100%;
+  display: flex;
+  flex-direction: column;
   background: #F5F5F5;
   box-shadow: 2px 0px 100px 1px rgba(0,0,0, 0.2);
   border-top-right-radius: 10px;
@@ -27,6 +30,7 @@
 
 .sidebar-actions{
   width: 100%;
+  flex: 0 0 auto;
   background: #C4C5C7;
   display: flex;
   align-items:center;
@@ -61,3 +65,112 @@
 
 
 
+
+.sidebar-settings {
+  flex: 0 0 auto;
+  padding: 12px 14px;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+  color: #444;
+}
+
+.sidebar-settings h4 {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.sidebar-settings p {
+  margin: 0;
+  color: #666;
+}
+
+.sidebar-settings button {
+  padding: 5px 10px;
+  border: 1px solid rgba(220, 38, 38, 0.35);
+  border-radius: 6px;
+  background: rgba(220, 38, 38, 0.08);
+  color: #b91c1c;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.sidebar-settings button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.sidebar-parameters {
+  flex: 0 0 auto;
+  max-height: 220px;
+  overflow-y: auto;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border-color, rgba(128, 128, 128, 0.18));
+}
+
+.sidebar-parameters h4 {
+  margin: 0 0 12px;
+  color: var(--text-secondary, #929292);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.sidebar-parameter {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.sidebar-parameter-heading,
+.sidebar-parameter-controls,
+.sidebar-parameter-range {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sidebar-parameter-name,
+.sidebar-parameter-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.sidebar-parameter-controls {
+  gap: 9px;
+}
+
+.sidebar-parameter-controls button {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: #666;
+  font-size: 15px;
+  line-height: 1;
+}
+
+.sidebar-parameter-controls button:hover {
+  background: rgba(0, 0, 0, 0.08);
+  color: #222;
+}
+
+.sidebar-parameter-range {
+  color: var(--text-secondary, #888);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+}
+
+.sidebar-parameter input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent, #579BFF);
+}

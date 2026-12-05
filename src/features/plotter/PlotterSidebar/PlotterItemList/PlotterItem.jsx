@@ -1,106 +1,184 @@
-
-import {
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import { useMemo } from 'react';
 
 import ExpressionItem from './items/ExpressionItem.jsx';
+import { getExpressionColor } from '../../expressionColors.js';
+import { IDENTIFIER_PATTERN } from '../../workspaceSync.js';
 
 import Evaluator from '../../../../engine/evaluator/Evaluator.ts';
+import { isReservedIdentifier } from '../../../../engine/compiler/SemanticAnalyzer.ts';
 
+// ==========================================
+// AST inspection
+// ==========================================
 
-function getParameterRange(value) {
-  const radius = Math.max(10, Math.abs(value));
+function getVariableName(variable) {
+  if (typeof variable === 'string') return variable;
 
-  const min = value - radius;
-  const max = value + radius;
-
-  const rawStep = (max - min) / 200;
-  const step = Math.pow(
-    10,
-    Math.floor(Math.log10(rawStep))
-  );
-
-  return { min, max, step };
+  return variable?.name ?? null;
 }
 
+/**
+ * Determines whether an AST node depends on the graph variable x.
+ *
+ * Local variables introduced by sums, products and definite
+ * integrals do not count as free references to the graph variable.
+ */
+function dependsOnX(node, boundVariables = new Set()) {
+  if (!node || typeof node !== 'object') return false;
 
-function registerParameter(workspace, name, value) {
-  const range = getParameterRange(value);
-  const store = workspace.parameterStore;
+  switch (node.kind) {
+    case 'NumberLiteral':
+      return false;
 
-  store.delete(name);
+    case 'Identifier':
+      return (
+        node.name === 'x' &&
+        !boundVariables.has('x')
+      );
 
-  store.register(name, {
-    value,
-    defaultValue: value,
-    min: range.min,
-    max: range.max,
-    step: range.step,
-  });
+    case 'FunctionDefinition':
+      return false;
 
-  // The evaluator checks the symbol table before reading ParameterStore.
-  workspace.symbolTable.set(name, {
-    kind: 'parameter',
-    defaultValue: value,
-    mutable: true,
-    builtin: false,
-  });
+    case 'ExpressionStatement':
+      return dependsOnX(node.expression, boundVariables);
 
-  return store.get(name);
+    case 'Program':
+      return (node.body ?? []).some(
+        child => dependsOnX(child, boundVariables)
+      );
+
+    case 'UnaryExpression':
+      return dependsOnX(node.operand, boundVariables);
+
+    case 'BinaryExpression':
+    case 'Comparison':
+      return (
+        dependsOnX(node.left, boundVariables) ||
+        dependsOnX(node.right, boundVariables)
+      );
+
+    case 'FunctionCall':
+      return (node.arguments ?? []).some(
+        argument => dependsOnX(argument, boundVariables)
+      );
+
+    case 'Factorial':
+      return dependsOnX(node.operand, boundVariables);
+
+    case 'IndexExpression':
+      return (
+        dependsOnX(node.object, boundVariables) ||
+        dependsOnX(node.index, boundVariables)
+      );
+
+    case 'SummationExpression':
+    case 'FiniteProductExpression':
+    case 'DefiniteIntegral': {
+      const variable = getVariableName(node.variable);
+
+      const boundsDependOnX =
+        dependsOnX(node.lowerBound, boundVariables) ||
+        dependsOnX(node.upperBound, boundVariables);
+
+      const localVariables = new Set(boundVariables);
+
+      if (variable) {
+        localVariables.add(variable);
+      }
+
+      return (
+        boundsDependOnX ||
+        dependsOnX(node.expression, localVariables)
+      );
+    }
+
+    case 'IndefiniteIntegral': {
+      const variable = getVariableName(node.variable);
+
+      if (variable === 'x') return true;
+
+      return dependsOnX(node.expression, boundVariables);
+    }
+
+    case 'Derivative': {
+      const variable = getVariableName(node.variable);
+
+      if (variable === 'x') return true;
+
+      return dependsOnX(node.expression, boundVariables);
+    }
+
+    case 'ConditionStatement':
+      return dependsOnX(
+        node.condition ?? node.comparison,
+        boundVariables
+      );
+
+    case 'VariableAssignment':
+      return dependsOnX(node.value, boundVariables);
+
+    default:
+      return false;
+  }
 }
 
+// ==========================================
+// Scalar result evaluation
+// ==========================================
 
-function ensureImplicitParameter(workspace, info) {
-  const currentSymbol = workspace.getSymbol(info.name);
-
-  if (
-    currentSymbol &&
-    currentSymbol.kind !== 'parameter'
-  ) {
-    return;
+function evaluateScalarNode(node, workspace) {
+  if (!node || dependsOnX(node)) {
+    return { value: null, error: null };
   }
 
-  const defaultValue = Number.isFinite(info.defaultValue)
-    ? info.defaultValue
-    : 1;
+  try {
+    const evaluator = new Evaluator(workspace);
 
-  if (!workspace.parameterStore.has(info.name)) {
-    const range = getParameterRange(defaultValue);
+    const result = node.kind === 'Comparison'
+      ? evaluator.evaluateComparison(node)
+      : evaluator.evaluateAt(node, 'x', 0);
 
-    workspace.parameterStore.register(info.name, {
-      value: defaultValue,
-      defaultValue,
-      min: range.min,
-      max: range.max,
-      step: range.step,
-    });
-  }
+    if (typeof result === 'boolean') {
+      return { value: result, error: null };
+    }
 
-  if (!currentSymbol) {
-    workspace.symbolTable.set(info.name, {
-      kind: 'parameter',
-      defaultValue,
-      mutable: true,
-      builtin: false,
-    });
+    if (
+      typeof result === 'number' &&
+      Number.isFinite(result)
+    ) {
+      return { value: result, error: null };
+    }
+
+    return { value: null, error: null };
+  } catch (error) {
+    return {
+      value: null,
+      error: error instanceof Error ? error.message : null,
+    };
   }
 }
 
+// ==========================================
+// Component
+// ==========================================
 
 function PlotterItem({
   item,
   compiler,
+  symbolVersion = 0,
+  parameterVersion = 0,
   onChange,
   onRemove,
+  onAddSlider,
   onParameterChange,
 }) {
   const { id, value } = item;
 
-  const declarationRef = useRef(null);
-  const [parameter, setParameter] = useState(null);
+  const workspace = compiler.getWorkspace();
+
+  // ==========================================
+  // Compilation
+  // ==========================================
 
   const compilation = useMemo(() => {
     if (!value?.trim()) return null;
@@ -111,184 +189,157 @@ function PlotterItem({
       console.error(`[Plotter ${id}] Compilation failed:`, error);
       return null;
     }
-  }, [compiler, id, value]);
+    // symbolVersion triggers recompilation when workspace symbols change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    compiler,
+    id,
+    value,
+    symbolVersion,
+  ]);
 
   const statement = compilation?.ast?.body?.[0] ?? null;
 
-  const nextDeclaration =
+  const expressionNode =
+    statement?.kind === 'ExpressionStatement'
+      ? statement.expression
+      : statement?.kind === 'ConditionStatement'
+        ? (statement.condition ?? statement.comparison ?? null)
+        : null;
+
+  const assignmentDeclaration =
     compilation?.success &&
-      statement?.kind === 'VariableAssignment'
+    statement?.kind === 'VariableAssignment'
       ? statement
       : null;
 
-  const declarationSignature = nextDeclaration
-    ? `${nextDeclaration.name}\u0000${value}`
+  const parameter = assignmentDeclaration
+    ? workspace.getParameter(assignmentDeclaration.name) ?? null
     : null;
 
+  // ==========================================
+  // Undefined identifier detection
+  // ==========================================
+
+  const undefinedDiagnostic = compilation?.diagnostics?.find(
+    diagnostic => {
+      if (
+        diagnostic.stage !== 'semantic' ||
+        diagnostic.code !== 'UNDEFINED_IDENTIFIER' ||
+        typeof diagnostic.symbol !== 'string'
+      ) {
+        return false;
+      }
+
+      const name = diagnostic.symbol.trim();
+
+      if (!IDENTIFIER_PATTERN.test(name)) {
+        return false;
+      }
+
+      if (isReservedIdentifier(name)) {
+        return false;
+      }
+
+      return !workspace.hasSymbol(name);
+    }
+  ) ?? null;
+
+  const undefinedParameter = undefinedDiagnostic?.symbol ?? null;
+
+  const compileErrorMessage = undefinedDiagnostic
+    ? `Undefined identifier "${undefinedParameter}".`
+    : compilation?.diagnostics?.[0]?.message ?? '';
 
   // ==========================================
-  // Parameter and declaration synchronization
+  // Scalar result
   // ==========================================
 
-  useLayoutEffect(() => {
-    const workspace = compiler.workspace;
-    const store = workspace.parameterStore;
-    const evaluator = new Evaluator(workspace);
-
-    const previousDeclaration = declarationRef.current;
-
-    const declarationChanged =
-      previousDeclaration?.signature !== declarationSignature;
-
-    let changedWorkspace = false;
-    let initialValue;
-
-    // Evaluate a new assignment while the previous parameter is
-    // still available. This also permits expressions such as b = a + 2.
-    if (nextDeclaration && declarationChanged) {
-      try {
-        initialValue = evaluator.evaluateAt(
-          nextDeclaration.value,
-          'x',
-          0
-        );
-      } catch {
-        initialValue = undefined;
-      }
+  // Re-evaluate scalar values whenever compilation or parameterVersion changes.
+  const scalarEvaluation = useMemo(() => {
+    if (!compilation?.success || !expressionNode) {
+      return { value: null, error: null };
     }
 
-    // Remove the previous parameter if this item now declares
-    // something else or is no longer a valid assignment.
-    if (
-      declarationChanged &&
-      previousDeclaration &&
-      previousDeclaration.name !== nextDeclaration?.name
-    ) {
-      store.delete(previousDeclaration.name);
-      workspace.symbolTable.delete(previousDeclaration.name);
+    return evaluateScalarNode(expressionNode, workspace);
+    // parameterVersion ensures slider drags recompute scalar results.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [compilation, expressionNode, workspace, parameterVersion]);
 
-      changedWorkspace = true;
-    }
+  const computedValue = scalarEvaluation.value;
+  const runtimeErrorMessage = scalarEvaluation.error;
 
-    // Register parameters discovered by semantic analysis.
-    // Do not create an implicit parameter for the variable
-    // currently being explicitly assigned.
-    if (compilation?.success) {
-      for (const info of compilation.parameters ?? []) {
-        if (info.name === nextDeclaration?.name) continue;
+  const isFunctionValuedDerivative =
+    expressionNode?.kind === 'Derivative' &&
+    dependsOnX(expressionNode);
 
-        const existed = store.has(info.name);
+  // ==========================================
+  // Add an undefined identifier as a slider
+  // ==========================================
 
-        ensureImplicitParameter(workspace, info);
+  const handleAddSlider = () => {
+    if (!undefinedParameter || !onAddSlider) return;
 
-        if (!existed && store.has(info.name)) {
-          changedWorkspace = true;
-        }
-      }
-    }
-
-    // An assignment in the plotter represents a slider,
-    // rather than an ordinary immutable plotted variable.
-    if (
-      nextDeclaration &&
-      declarationChanged &&
-      Number.isFinite(initialValue)
-    ) {
-      registerParameter(
-        workspace,
-        nextDeclaration.name,
-        initialValue
-      );
-
-      changedWorkspace = true;
-    }
-
-    declarationRef.current = nextDeclaration
-      ? {
-        name: nextDeclaration.name,
-        signature: declarationSignature,
-      }
-      : null;
-
-    const nextParameter = nextDeclaration
-      ? store.get(nextDeclaration.name) ?? null
-      : null;
-
-    setParameter(nextParameter);
-
-    // Force the shared plotter workspace to resample its curves.
-    if (changedWorkspace) {
-      onParameterChange?.();
-    }
-
-  }, [
-    compiler,
-    compilation,
-    declarationSignature,
-    nextDeclaration,
-    onParameterChange,
-  ]);
-
+    onAddSlider(undefinedParameter);
+  };
 
   // ==========================================
   // Expression status
   // ==========================================
 
+  const hasRuntimeError = Boolean(
+    compilation?.success &&
+    expressionNode &&
+    !dependsOnX(expressionNode) &&
+    runtimeErrorMessage
+  );
+
   const parseStatus = !value?.trim()
     ? 'empty'
-    : compilation?.success
+    : compilation?.success && !hasRuntimeError
       ? 'valid'
       : 'invalid';
 
+  const errorMessage = compileErrorMessage || runtimeErrorMessage || '';
 
   // ==========================================
   // Source editing
   // ==========================================
 
-  const handleUpdate = (event) => {
+  const handleUpdate = event => {
     onChange(id, event.target.value);
   };
 
-
-  // ==========================================
-  // Mathematical visual editing
-  // ==========================================
-
-  const handleMathUpdate = (source) => {
+  const handleMathUpdate = source => {
     onChange(id, source);
   };
-
 
   // ==========================================
   // Parameter editing
   // ==========================================
 
-  const handleParameterChange = (nextValue) => {
+  const handleParameterChange = nextValue => {
     if (!parameter) return;
 
-    const updated = compiler.workspace.setParameterValue(
+    const updated = workspace.setParameterValue(
       parameter.name,
       nextValue
     );
 
     if (!updated) return;
 
-    const nextParameter = compiler.workspace.getParameter(
-      parameter.name
-    );
-
-    setParameter(nextParameter);
-
     onParameterChange?.();
   };
-
 
   // ==========================================
   // Render
   // ==========================================
 
   return (
-    <div className="plotter-item">
+    <div
+      className="plotter-item"
+      style={{ '--expression-accent': getExpressionColor(id) }}
+    >
 
       <ExpressionItem
         id={id}
@@ -306,6 +357,18 @@ function PlotterItem({
 
         parameters={
           compilation?.parameters ?? []
+        }
+
+        undefinedParameter={undefinedParameter}
+        errorMessage={errorMessage}
+        onAddSlider={handleAddSlider}
+
+        computedValue={computedValue}
+        isDerivative={isFunctionValuedDerivative}
+        derivativeVariable={
+          expressionNode?.kind === 'Derivative'
+            ? getVariableName(expressionNode.variable)
+            : null
         }
 
         onMathChange={handleMathUpdate}
@@ -326,6 +389,5 @@ function PlotterItem({
     </div>
   );
 }
-
 
 export default PlotterItem;

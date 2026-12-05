@@ -3,27 +3,15 @@ import {
   AudioWaveform,
   CheckCircle2,
   AlertCircle,
+  Plus,
+  Calculator,
+  FunctionSquare,
 } from 'lucide-react';
 
 import MathExpressionView from './MathExpressionView.jsx';
+import { getExpressionColor } from '../../../expressionColors.js';
 
-
-const EXPRESSION_COLORS = [
-  '#579BFF',
-  '#E36C78',
-  '#42B994',
-  '#AD82E8',
-  '#D99B38',
-  '#35B8B0',
-];
-
-export function getExpressionColor(id) {
-  return EXPRESSION_COLORS[
-    (Math.max(1, Number(id) || 1) - 1) %
-    EXPRESSION_COLORS.length
-  ];
-}
-
+import './ExpressionItem.css';
 
 function formatNumber(value) {
   if (!Number.isFinite(value)) return String(value);
@@ -31,6 +19,17 @@ function formatNumber(value) {
   return Number(value.toPrecision(7)).toString();
 }
 
+function formatResult(value) {
+  if (typeof value === 'boolean') {
+    return value ? 'True' : 'False';
+  }
+
+  if (typeof value === 'number') {
+    return formatNumber(value);
+  }
+
+  return String(value);
+}
 
 function ExpressionItem({
   id,
@@ -42,8 +41,20 @@ function ExpressionItem({
   ast = null,
   parameters = [],
   onMathChange,
+
+  undefinedParameter = null,
+  errorMessage = '',
+  onAddSlider,
+
+  computedValue = null,
+  isDerivative = false,
+  derivativeVariable = null,
 }) {
   const accent = getExpressionColor(id);
+
+  const accentStyle = {
+    '--expression-accent': accent,
+  };
 
   const statusConfig = {
     empty: {
@@ -55,7 +66,7 @@ function ExpressionItem({
       icon: CheckCircle2,
     },
     invalid: {
-      label: 'Incomplete',
+      label: 'Invalid',
       icon: AlertCircle,
     },
   };
@@ -63,18 +74,16 @@ function ExpressionItem({
   const status = statusConfig[parseStatus] ?? statusConfig.empty;
   const StatusIcon = status.icon;
 
-
   // ==========================================
   // Mathfield input
   // ==========================================
 
-  const handleMathChange = (source) => {
+  const handleMathChange = source => {
     if (onMathChange) {
       onMathChange(source);
       return;
     }
 
-    // Compatibility with the existing item callback.
     handleUpdate?.({
       target: {
         value: source,
@@ -82,197 +91,36 @@ function ExpressionItem({
     });
   };
 
-
   // ==========================================
   // Parameter slider
   // ==========================================
 
-  const handleSliderChange = (event) => {
+  const handleSliderChange = event => {
     onParameterChange?.(Number(event.target.value));
   };
 
+  // ==========================================
+  // Add undefined parameter
+  // ==========================================
+
+  const handleAddSlider = () => {
+    if (!undefinedParameter || !onAddSlider) return;
+
+    onAddSlider();
+  };
+
+  const hasComputedValue =
+    computedValue !== null &&
+    computedValue !== undefined;
 
   return (
     <>
-      <style>{`
-        .expression-item-content {
-          display: block;
-          flex: 1;
-          min-width: 0;
-          height: auto;
-          padding: 10px 14px;
-        }
-
-        .expression-editor {
-          display: flex;
-          flex-direction: column;
-          gap: 6px;
-          width: 100%;
-          min-width: 0;
-        }
-
-        .expression-editor-header {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          min-height: 18px;
-        }
-
-        .expression-editor-label {
-          display: inline-flex;
-          align-items: center;
-          gap: 8px;
-          color: var(--text-secondary, #929292);
-          font-size: 11px;
-          font-weight: 500;
-        }
-
-        .expression-editor-label::before {
-          content: '';
-          width: 8px;
-          height: 8px;
-          border-radius: 50%;
-          background: ${accent};
-        }
-
-        .expression-status {
-          display: inline-flex;
-          align-items: center;
-          gap: 5px;
-          font-size: 10px;
-          font-weight: 450;
-        }
-
-        .expression-status.empty {
-          color: var(--text-secondary, #888);
-        }
-
-        .expression-status.valid {
-          color: #65C99A;
-        }
-
-        .expression-status.invalid {
-          color: #EC8585;
-        }
-
-        .expression-math-container {
-          display: flex;
-          align-items: center;
-          width: 100%;
-          min-width: 0;
-          min-height: 48px;
-          overflow-x: auto;
-          border: 1px solid transparent;
-          border-radius: 7px;
-          background: transparent;
-          transition:
-            background 140ms ease,
-            border-color 140ms ease;
-        }
-
-        .expression-math-container:focus-within {
-          background: ${accent}09;
-          border-color: ${accent}55;
-        }
-
-        .expression-math-container .math-expression-view {
-          width: 100%;
-          min-width: 0;
-          color: ${accent};
-        }
-
-        .expression-math-container math-field {
-          width: 100%;
-          min-height: 45px;
-          color: ${accent};
-          font-size: 21px;
-        }
-
-        .expression-action-button {
-          width: 27px !important;
-          height: 27px !important;
-          min-width: 27px !important;
-          padding: 0 !important;
-          display: grid !important;
-          place-items: center !important;
-          border: 1px solid ${accent} !important;
-          border-radius: 50% !important;
-          background: ${accent} !important;
-          color: #ffffff !important;
-          box-shadow: none !important;
-          cursor: default;
-        }
-
-        .expression-action-button svg {
-          width: 14px;
-          height: 14px;
-          color: #ffffff !important;
-          stroke: #ffffff !important;
-        }
-
-        .expression-parameter {
-          display: flex;
-          flex-direction: column;
-          gap: 7px;
-          padding: 8px 10px 5px;
-          margin-top: 2px;
-          border-top: 1px solid rgba(128, 128, 128, 0.13);
-        }
-
-        .expression-parameter-heading {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          color: var(--text-secondary, #929292);
-          font-size: 11px;
-        }
-
-        .expression-parameter-name {
-          color: ${accent};
-          font-family: 'JetBrains Mono', monospace;
-          font-weight: 600;
-        }
-
-        .expression-parameter-value {
-          color: var(--text-primary, #e5e5e5);
-          font-family: 'JetBrains Mono', monospace;
-          font-size: 12px;
-          font-weight: 600;
-          font-variant-numeric: tabular-nums;
-        }
-
-        .expression-parameter input[type="range"] {
-          width: 100%;
-          height: 4px;
-          margin: 4px 0;
-          accent-color: ${accent};
-          cursor: pointer;
-        }
-
-        .expression-parameter-range {
-          display: flex;
-          justify-content: space-between;
-          color: var(--text-secondary, #888);
-          font-family: 'JetBrains Mono', monospace;
-          font-size: 9px;
-          font-variant-numeric: tabular-nums;
-        }
-
-        @media (max-width: 520px) {
-          .expression-item-content {
-            padding: 9px 10px;
-          }
-
-          .expression-math-container math-field {
-            font-size: 18px;
-          }
-        }
-      `}</style>
-
-
       {/* Item header */}
 
-      <div className="item-actions">
+      <div
+        className="item-actions"
+        style={accentStyle}
+      >
         <div className="item-actions-drag" />
 
         <span
@@ -300,10 +148,12 @@ function ExpressionItem({
         </div>
       </div>
 
+      {/* Permanent mathematical editing surface */}
 
-      {/* One permanent mathematical editing surface */}
-
-      <div className="item-content expression-item-content">
+      <div
+        className="item-content expression-item-content"
+        style={accentStyle}
+      >
         <div className="expression-editor">
 
           <div className="expression-editor-header">
@@ -317,24 +167,75 @@ function ExpressionItem({
           </div>
 
           <div className="expression-math-container">
-
             <MathExpressionView
               ast={ast}
               value={value}
               parameters={parameters}
               onChange={handleMathChange}
             />
-
           </div>
 
+          {/* Scalar result */}
 
-          {/* Parameter slider */}
+          {parseStatus === 'valid' &&
+            !isDerivative &&
+            hasComputedValue && (
+              <div className="expression-result">
+                <span className="expression-result-label">
+                  <Calculator size={14} />
+                  Result
+                </span>
+
+                <output className="expression-result-value">
+                  {formatResult(computedValue)}
+                </output>
+              </div>
+            )}
+
+          {/* Derivative information */}
+
+          {parseStatus === 'valid' && isDerivative && (
+            <div className="expression-derivative-info">
+              <FunctionSquare size={14} />
+
+              <span>
+                Derivative with respect to{' '}
+                <span className="expression-derivative-variable">
+                  {derivativeVariable ?? 'x'}
+                </span>
+                {' '}— function-valued expression
+              </span>
+            </div>
+          )}
+
+          {/* Compilation error */}
+
+          {parseStatus === 'invalid' && errorMessage && (
+            <div className="expression-error">
+              <div className="expression-error-message">
+                <AlertCircle size={14} />
+                <span>{errorMessage}</span>
+              </div>
+
+              {undefinedParameter && (
+                <button
+                  type="button"
+                  className="expression-add-parameter"
+                  onClick={handleAddSlider}
+                  disabled={!onAddSlider}
+                >
+                  <Plus size={13} />
+                  Add <code>{undefinedParameter}</code> as slider
+                </button>
+              )}
+            </div>
+          )}
+
+          {/* Assignment parameter slider */}
 
           {parameter && (
             <div className="expression-parameter">
-
               <div className="expression-parameter-heading">
-
                 <span>
                   <span className="expression-parameter-name">
                     {parameter.name}
@@ -345,7 +246,6 @@ function ExpressionItem({
                 <output className="expression-parameter-value">
                   {formatNumber(parameter.value)}
                 </output>
-
               </div>
 
               <input
@@ -362,7 +262,6 @@ function ExpressionItem({
                 <span>{formatNumber(parameter.min)}</span>
                 <span>{formatNumber(parameter.max)}</span>
               </div>
-
             </div>
           )}
 
@@ -371,6 +270,5 @@ function ExpressionItem({
     </>
   );
 }
-
 
 export default ExpressionItem;

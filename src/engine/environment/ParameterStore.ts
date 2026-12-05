@@ -93,7 +93,7 @@ export default class ParameterStore {
       min,
       max,
       step,
-      defaultValue: this.normalizeValue(initialValue, min, max, step),
+      defaultValue: this.normalizeValue(defaultValue, min, max, step),
       value: this.normalizeValue(initialValue, min, max, step),
     };
   }
