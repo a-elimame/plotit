@@ -1,6 +1,7 @@
 
 import Token from './Token';
 
+
 export class TokenDef {
   name: string;
   pattern: string;
@@ -20,7 +21,13 @@ export class TokenDef {
   }
 }
 
+
 export const EOF = new Token('EOF', '');
+
+
+// ==========================================
+// Identifiers and numbers
+// ==========================================
 
 const ID = new TokenDef(
   'ID',
@@ -36,6 +43,11 @@ const NUM = new TokenDef(
   false
 );
 
+
+// ==========================================
+// Parentheses and brackets
+// ==========================================
+
 const LPAREN = new TokenDef('LPAREN', '^\\($', [], true);
 const RPAREN = new TokenDef('RPAREN', '^\\)$', [], true);
 
@@ -44,6 +56,11 @@ const RBRACKET = new TokenDef('RBRACKET', '^\\]$', [], true);
 
 const LBRACE = new TokenDef('LBRACE', '^\\{$', [], true);
 const RBRACE = new TokenDef('RBRACE', '^\\}$', [], true);
+
+
+// ==========================================
+// Arithmetic operators
+// ==========================================
 
 const PLUS = new TokenDef('PLUS', '^\\+$', [], true);
 const MINUS = new TokenDef('MINUS', '^-$', [], true);
@@ -54,6 +71,11 @@ const MODULO = new TokenDef('MODULO', '^%$', [], true);
 
 const FACTORIAL = new TokenDef('FACTORIAL', '^!$', [], true);
 
+
+// ==========================================
+// Comparison operators
+// ==========================================
+
 const NOT_EQUALS = new TokenDef(
   'NOT_EQUALS',
   '^!=$',
@@ -61,7 +83,12 @@ const NOT_EQUALS = new TokenDef(
   true
 );
 
-const LESS_THAN = new TokenDef('LESS_THAN', '^<$', [], true);
+const LESS_THAN = new TokenDef(
+  'LESS_THAN',
+  '^<$',
+  [],
+  true
+);
 
 const LESS_EQUAL = new TokenDef(
   'LESS_EQUAL',
@@ -70,7 +97,12 @@ const LESS_EQUAL = new TokenDef(
   true
 );
 
-const GREATER_THAN = new TokenDef('GREATER_THAN', '^>$', [], true);
+const GREATER_THAN = new TokenDef(
+  'GREATER_THAN',
+  '^>$',
+  [],
+  true
+);
 
 const GREATER_EQUAL = new TokenDef(
   'GREATER_EQUAL',
@@ -79,10 +111,36 @@ const GREATER_EQUAL = new TokenDef(
   true
 );
 
-const EQUALS = new TokenDef('EQUALS', '^=$', [], true);
-const COMMA = new TokenDef('COMMA', '^,$', [], true);
+const EQUALS = new TokenDef(
+  'EQUALS',
+  '^=$',
+  [],
+  true
+);
 
-const DIFF = new TokenDef('DIFF', '^diff$', [ID], true);
+
+// ==========================================
+// Separators
+// ==========================================
+
+const COMMA = new TokenDef(
+  'COMMA',
+  '^,$',
+  [],
+  true
+);
+
+
+// ==========================================
+// Calculus keywords
+// ==========================================
+
+const DIFF = new TokenDef(
+  'DIFF',
+  '^diff$',
+  [ID],
+  true
+);
 
 const INTEGRATE = new TokenDef(
   'INTEGRATE',
@@ -91,7 +149,42 @@ const INTEGRATE = new TokenDef(
   true
 );
 
-const ASSIGN = new TokenDef('ASSIGN', '^:=$', [], true);
+
+// ==========================================
+// Finite summation and product keywords
+// ==========================================
+
+const SUM = new TokenDef(
+  'SUM',
+  '^sum$',
+  [ID],
+  true
+);
+
+// Both product() and prod() are accepted.
+const PRODUCT = new TokenDef(
+  'PRODUCT',
+  '^(?:product|prod)$',
+  [ID],
+  true
+);
+
+
+// ==========================================
+// Assignment
+// ==========================================
+
+const ASSIGN = new TokenDef(
+  'ASSIGN',
+  '^:=$',
+  [],
+  true
+);
+
+
+// ==========================================
+// Token definitions
+// ==========================================
 
 export const TOKENS_DEF: TokenDef[] = [
   ID,
@@ -125,5 +218,9 @@ export const TOKENS_DEF: TokenDef[] = [
 
   DIFF,
   INTEGRATE,
+
+  SUM,
+  PRODUCT,
+
   ASSIGN,
 ];

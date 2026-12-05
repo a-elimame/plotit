@@ -3,8 +3,9 @@ import PlotterItem from './PlotterItem.jsx';
 
 import './index.css';
 
+
 function PlotterItemList({
-  items,
+  items = [],
   compiler,
   onItemChange,
   onItemRemove,
@@ -12,6 +13,7 @@ function PlotterItemList({
 }) {
   return (
     <div className="plotter-item-list">
+
       {items.length === 0 && (
         <div className="plotter-item-list-empty">
           No items yet. Press + to add an expression.
@@ -28,8 +30,10 @@ function PlotterItemList({
           onParameterChange={onParameterChange}
         />
       ))}
+
     </div>
   );
 }
+
 
 export default PlotterItemList;

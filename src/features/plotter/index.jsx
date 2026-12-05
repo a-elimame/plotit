@@ -1,4 +1,5 @@
-import { useCallback, useMemo, useState } from 'react';
+
+import { useMemo, useState } from 'react';
 
 import PlotterToolbar from './PlotterToolbar/';
 import PlotterSidebar from './PlotterSidebar';
@@ -9,20 +10,28 @@ import Lexer from '../../engine/lexer/Lexer.ts';
 import Workspace from '../../engine/environment/Workspace.ts';
 
 function Plotter() {
-  const compiler = useMemo(() => {
-    const instance = new Compiler();
+  // One shared workspace for every expression on this page.
+  const workspace = useMemo(
+    () => new Workspace(),
+    []
+  );
 
-    instance.lexer = new Lexer();
-    instance.workspace = new Workspace();
+  // One compiler instance shared between the sidebar and graph.
+  const compiler = useMemo(() => {
+    const instance = new Compiler(
+      new Lexer(),
+      workspace
+    );
+
+    // Unknown identifiers must be explicitly declared as sliders.
+    instance.setAllowImplicitParameters(false);
 
     return instance;
-  }, []);
+  }, [workspace]);
 
+  // The sidebar owns the expression history.
+  // The parent receives the current items for graph rendering.
   const [items, setItems] = useState([]);
-
-  const handleItemsChange = useCallback((nextItems) => {
-    setItems(nextItems);
-  }, []);
 
   return (
     <>
@@ -31,7 +40,7 @@ function Plotter() {
       <div className="plotter">
         <PlotterSidebar
           compiler={compiler}
-          onItemsChange={handleItemsChange}
+          onItemsChange={setItems}
         />
 
         <PlotterSpace

@@ -10,6 +10,7 @@ import ExpressionItem from './items/ExpressionItem.jsx';
 
 import Evaluator from '../../../../engine/evaluator/Evaluator.ts';
 
+
 function getParameterRange(value) {
   const radius = Math.max(10, Math.abs(value));
 
@@ -24,6 +25,7 @@ function getParameterRange(value) {
 
   return { min, max, step };
 }
+
 
 function registerParameter(workspace, name, value) {
   const range = getParameterRange(value);
@@ -49,6 +51,7 @@ function registerParameter(workspace, name, value) {
 
   return store.get(name);
 }
+
 
 function ensureImplicitParameter(workspace, info) {
   const currentSymbol = workspace.getSymbol(info.name);
@@ -86,6 +89,7 @@ function ensureImplicitParameter(workspace, info) {
   }
 }
 
+
 function PlotterItem({
   item,
   compiler,
@@ -120,6 +124,11 @@ function PlotterItem({
   const declarationSignature = nextDeclaration
     ? `${nextDeclaration.name}\u0000${value}`
     : null;
+
+
+  // ==========================================
+  // Parameter and declaration synchronization
+  // ==========================================
 
   useLayoutEffect(() => {
     const workspace = compiler.workspace;
@@ -157,6 +166,7 @@ function PlotterItem({
     ) {
       store.delete(previousDeclaration.name);
       workspace.symbolTable.delete(previousDeclaration.name);
+
       changedWorkspace = true;
     }
 
@@ -210,6 +220,7 @@ function PlotterItem({
     if (changedWorkspace) {
       onParameterChange?.();
     }
+
   }, [
     compiler,
     compilation,
@@ -218,15 +229,39 @@ function PlotterItem({
     onParameterChange,
   ]);
 
+
+  // ==========================================
+  // Expression status
+  // ==========================================
+
   const parseStatus = !value?.trim()
     ? 'empty'
     : compilation?.success
       ? 'valid'
       : 'invalid';
 
+
+  // ==========================================
+  // Source editing
+  // ==========================================
+
   const handleUpdate = (event) => {
     onChange(id, event.target.value);
   };
+
+
+  // ==========================================
+  // Mathematical visual editing
+  // ==========================================
+
+  const handleMathUpdate = (source) => {
+    onChange(id, source);
+  };
+
+
+  // ==========================================
+  // Parameter editing
+  // ==========================================
 
   const handleParameterChange = (nextValue) => {
     if (!parameter) return;
@@ -247,8 +282,14 @@ function PlotterItem({
     onParameterChange?.();
   };
 
+
+  // ==========================================
+  // Render
+  // ==========================================
+
   return (
     <div className="plotter-item">
+
       <ExpressionItem
         id={id}
         value={value}
@@ -256,6 +297,18 @@ function PlotterItem({
         parseStatus={parseStatus}
         parameter={parameter}
         onParameterChange={handleParameterChange}
+
+        ast={
+          compilation?.success
+            ? compilation.ast
+            : null
+        }
+
+        parameters={
+          compilation?.parameters ?? []
+        }
+
+        onMathChange={handleMathUpdate}
       />
 
       {onRemove && (
@@ -269,8 +322,10 @@ function PlotterItem({
           ×
         </button>
       )}
+
     </div>
   );
 }
+
 
 export default PlotterItem;

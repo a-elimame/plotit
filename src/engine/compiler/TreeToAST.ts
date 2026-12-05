@@ -1,52 +1,33 @@
 
-
 import Tree from '../parser/Tree.ts';
 
-import {
+import type {
   ProgramNode,
   StatementNode,
   ExpressionNode,
-  NumberLiteralNode,
-  IdentifierNode,
-  UnaryExpressionNode,
-  BinaryExpressionNode,
   ComparisonNode,
-  FunctionCallNode,
-  FactorialNode,
-  IndexExpressionNode,
-  DerivativeNode,
-  IndefiniteIntegralNode,
-  DefiniteIntegralNode,
-  FunctionDefinitionNode,
-  VariableAssignmentNode,
-  ExpressionStatementNode,
-  ConditionStatementNode,
-  UnaryOperator,
-  BinaryOperator,
   ComparisonOperator,
 } from './AST.ts';
 
 
-export class TreeToASTError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = 'TreeToASTError';
-  }
+/* ==========================================
+   Utilities
+========================================== */
+
+function fail(message: string): never {
+  throw new Error(`TreeToAST: ${message}`);
 }
 
-
-function expectNode(tree: Tree, expected: string): void {
-  if (tree.node !== expected) {
-    throw new TreeToASTError(
-      `Expected ${expected}, received ${tree.node}`
-    );
+function expectChildren(tree: Tree, count?: number): Tree[] {
+  if (!Array.isArray(tree.children)) {
+    return fail(`Invalid tree node: ${tree.node}`);
   }
-}
 
-
-function expectChildren(tree: Tree, count: number): Tree[] {
-  if (tree.children.length !== count) {
-    throw new TreeToASTError(
+  if (
+    count !== undefined &&
+    tree.children.length !== count
+  ) {
+    return fail(
       `${tree.node}: expected ${count} children, received ${tree.children.length}`
     );
   }
@@ -54,48 +35,39 @@ function expectChildren(tree: Tree, count: number): Tree[] {
   return tree.children;
 }
 
-
-function terminalType(tree: Tree): string {
-  const separator = tree.node.indexOf('(');
-
-  if (separator === -1 || !tree.node.endsWith(')')) {
-    throw new TreeToASTError(
-      `Expected terminal node, received ${tree.node}`
-    );
-  }
-
-  return tree.node.slice(0, separator);
-}
-
-
-function terminalValue(tree: Tree, expectedType: string): string {
-  const type = terminalType(tree);
-
-  if (type !== expectedType) {
-    throw new TreeToASTError(
-      `Expected terminal ${expectedType}, received ${type}`
-    );
-  }
-
-  const separator = tree.node.indexOf('(');
-
-  return tree.node.slice(separator + 1, -1);
-}
-
-
-function isTerminal(tree: Tree, type: string): boolean {
+function isToken(tree: Tree, type: string): boolean {
   return tree.node.startsWith(`${type}(`);
 }
 
+function tokenType(tree: Tree): string {
+  const index = tree.node.indexOf('(');
 
-function parseNumber(tree: Tree): NumberLiteralNode {
-  const raw = terminalValue(tree, 'NUM');
+  if (index === -1 || !tree.node.endsWith(')')) {
+    return fail(`Invalid terminal: ${tree.node}`);
+  }
+
+  return tree.node.slice(0, index);
+}
+
+function tokenValue(tree: Tree, expected: string): string {
+  if (tokenType(tree) !== expected) {
+    return fail(
+      `Expected ${expected}, received ${tree.node}`
+    );
+  }
+
+  return tree.node.slice(
+    tree.node.indexOf('(') + 1,
+    -1
+  );
+}
+
+function parseNumber(tree: Tree): ExpressionNode {
+  const raw = tokenValue(tree, 'NUM');
   const value = Number(raw);
 
   if (!Number.isFinite(value)) {
-    throw new TreeToASTError(
-      `Invalid numeric literal: ${raw}`
-    );
+    return fail(`Invalid number: ${raw}`);
   }
 
   return {
@@ -105,96 +77,46 @@ function parseNumber(tree: Tree): NumberLiteralNode {
   };
 }
 
-
 function parseIdentifier(tree: Tree): string {
-  return terminalValue(tree, 'ID');
+  return tokenValue(tree, 'ID');
 }
 
 
-function parseUnaryOperator(tree: Tree): UnaryOperator {
-  const type = terminalType(tree);
+/* ==========================================
+   Program
+========================================== */
 
-  switch (type) {
-    case 'PLUS':
-      return '+';
-
-    case 'MINUS':
-      return '-';
-
-    default:
-      throw new TreeToASTError(
-        `Unknown unary operator: ${type}`
-      );
+export default function treeToAST(tree: Tree): ProgramNode {
+  if (tree.node !== 'START') {
+    return fail(`Expected START, received ${tree.node}`);
   }
-}
 
+  const children = expectChildren(tree);
 
-function parseBinaryOperator(tree: Tree): BinaryOperator {
-  const type = terminalType(tree);
-
-  switch (type) {
-    case 'PLUS':
-      return '+';
-
-    case 'MINUS':
-      return '-';
-
-    case 'MULTIPLY':
-      return '*';
-
-    case 'DIVIDE':
-      return '/';
-
-    case 'MODULO':
-      return '%';
-
-    case 'POWER':
-      return '^';
-
-    default:
-      throw new TreeToASTError(
-        `Unknown binary operator: ${type}`
-      );
+  // START -> STATEMENT EOF
+  if (children.length === 2) {
+    tokenValue(children[1], 'EOF');
+  } else if (children.length !== 1) {
+    return fail('Invalid START production');
   }
+
+  const statement = convertStatement(children[0]);
+
+  return {
+    kind: 'Program',
+    body: [statement],
+  };
 }
 
 
-function parseComparisonOperator(tree: Tree): ComparisonOperator {
-  const type = terminalType(tree);
-
-  switch (type) {
-    case 'EQUALS':
-      return '=';
-
-    case 'NOT_EQUALS':
-      return '!=';
-
-    case 'LESS_THAN':
-      return '<';
-
-    case 'GREATER_THAN':
-      return '>';
-
-    case 'LESS_EQUAL':
-      return '<=';
-
-    case 'GREATER_EQUAL':
-      return '>=';
-
-    default:
-      throw new TreeToASTError(
-        `Unknown comparison operator: ${type}`
-      );
-  }
-}
-
-
-// ==========================================
-// Statements
-// ==========================================
+/* ==========================================
+   Statements
+========================================== */
 
 function convertStatement(tree: Tree): StatementNode {
-  expectNode(tree, 'STATEMENT');
+  if (tree.node !== 'STATEMENT') {
+    return fail(`Expected STATEMENT, received ${tree.node}`);
+  }
 
   const [child] = expectChildren(tree, 1);
 
@@ -211,304 +133,320 @@ function convertStatement(tree: Tree): StatementNode {
     case 'FUNCTION_DEFINITION':
       return convertFunctionDefinition(child);
 
-    case 'CONDITION':
+    case 'CONDITION': {
+      const condition = convertCondition(child);
+
+      // The existing SemanticAnalyzer and Evaluator use
+      // the property name "condition".
       return {
         kind: 'ConditionStatement',
-        condition: convertCondition(child),
-      };
+        condition,
+      } as StatementNode;
+    }
 
     default:
-      throw new TreeToASTError(
-        `Unknown statement type: ${child.node}`
-      );
+      return fail(`Unsupported statement: ${child.node}`);
   }
 }
 
 
-function convertAssignment(tree: Tree): VariableAssignmentNode {
-  expectNode(tree, 'ASSIGNMENT');
+/* ==========================================
+   Assignment
+========================================== */
 
-  const [id, assign, expression] = expectChildren(tree, 3);
-
-  terminalValue(assign, 'ASSIGN');
+function convertAssignment(tree: Tree): StatementNode {
+  const children = expectChildren(tree, 3);
 
   return {
     kind: 'VariableAssignment',
-    name: parseIdentifier(id),
-    value: convertExpression(expression),
+    name: parseIdentifier(children[0]),
+    value: convertExpression(children[2]),
   };
 }
 
 
-function convertFunctionDefinition(tree: Tree): FunctionDefinitionNode {
-  expectNode(tree, 'FUNCTION_DEFINITION');
+/* ==========================================
+   Function definitions
+========================================== */
 
-  const children = tree.children;
+function convertFunctionDefinition(
+  tree: Tree
+): StatementNode {
+  const children = expectChildren(tree);
 
   if (children.length === 5) {
-    const [id, , , assign, expression] = children;
-
-    terminalValue(assign, 'ASSIGN');
-
     return {
       kind: 'FunctionDefinition',
-      name: parseIdentifier(id),
+      name: parseIdentifier(children[0]),
       parameters: [],
-      body: convertExpression(expression),
+      body: convertExpression(children[4]),
     };
   }
 
   if (children.length === 6) {
-    const [id, , parameters, , assign, expression] = children;
-
-    terminalValue(assign, 'ASSIGN');
-
     return {
       kind: 'FunctionDefinition',
-      name: parseIdentifier(id),
-      parameters: convertParameterList(parameters),
-      body: convertExpression(expression),
+      name: parseIdentifier(children[0]),
+      parameters: convertParameterList(children[2]),
+      body: convertExpression(children[5]),
     };
   }
 
-  throw new TreeToASTError(
-    `Invalid FUNCTION_DEFINITION: ${children.length} children`
-  );
+  return fail('Invalid function definition');
 }
-
 
 function convertParameterList(tree: Tree): string[] {
-  expectNode(tree, 'PARAMETER_LIST');
+  if (tree.node !== 'PARAMETER_LIST') {
+    return fail('Expected PARAMETER_LIST');
+  }
 
-  if (tree.children.length === 1) {
+  const children = expectChildren(tree);
+
+  if (children.length === 1) {
+    return [parseIdentifier(children[0])];
+  }
+
+  if (children.length === 3) {
     return [
-      parseIdentifier(tree.children[0]),
+      parseIdentifier(children[0]),
+      ...convertParameterList(children[2]),
     ];
   }
 
-  if (tree.children.length === 3) {
-    const [id, , remaining] = tree.children;
-
-    return [
-      parseIdentifier(id),
-      ...convertParameterList(remaining),
-    ];
-  }
-
-  throw new TreeToASTError('Invalid PARAMETER_LIST');
+  return fail('Invalid parameter list');
 }
 
 
-// ==========================================
-// Conditions
-// ==========================================
+/* ==========================================
+   Conditions
+========================================== */
 
 function convertCondition(tree: Tree): ComparisonNode {
-  expectNode(tree, 'CONDITION');
+  if (tree.node !== 'CONDITION') {
+    return fail('Expected CONDITION');
+  }
 
-  const children = tree.children;
+  const children = expectChildren(tree);
 
-  if (children.length === 3 && isTerminal(children[0], 'LPAREN')) {
+  if (children.length !== 3) {
+    return fail('Invalid condition');
+  }
+
+  if (isToken(children[0], 'LPAREN')) {
     return convertCondition(children[1]);
   }
 
-  if (children.length !== 3) {
-    throw new TreeToASTError('Invalid CONDITION');
-  }
+  const operators: Record<string, ComparisonOperator> = {
+    EQUALS: '=',
+    NOT_EQUALS: '!=',
+    LESS_THAN: '<',
+    GREATER_THAN: '>',
+    LESS_EQUAL: '<=',
+    GREATER_EQUAL: '>=',
+  };
 
-  const [left, operator, right] = children;
+  const operator = operators[tokenType(children[1])];
+
+  if (!operator) {
+    return fail(`Unknown comparison operator: ${children[1].node}`);
+  }
 
   return {
     kind: 'Comparison',
-    operator: parseComparisonOperator(operator),
-    left: convertExpression(left),
-    right: convertExpression(right),
+    operator,
+    left: convertExpression(children[0]),
+    right: convertExpression(children[2]),
   };
 }
 
 
-// ==========================================
-// Expressions
-// ==========================================
+/* ==========================================
+   Expression
+========================================== */
 
 function convertExpression(tree: Tree): ExpressionNode {
-  expectNode(tree, 'EXPRESSION');
+  if (tree.node !== 'EXPRESSION') {
+    return fail(`Expected EXPRESSION, received ${tree.node}`);
+  }
 
-  const [additive] = expectChildren(tree, 1);
+  const [child] = expectChildren(tree, 1);
 
-  return convertAdditive(additive);
+  return convertAdditive(child);
 }
 
 
-// ==========================================
-// Addition and subtraction
-// ==========================================
+/* ==========================================
+   Addition and subtraction
+========================================== */
 
 function convertAdditive(tree: Tree): ExpressionNode {
-  expectNode(tree, 'ADDITIVE');
-
-  const children = tree.children;
+  const children = expectChildren(tree);
 
   if (children.length === 1) {
     return convertMultiplicative(children[0]);
   }
 
   if (children.length === 3) {
-    const [left, operator, right] = children;
+    const operator = tokenType(children[1]) === 'PLUS'
+      ? '+'
+      : '-';
 
-    const node: BinaryExpressionNode = {
+    return {
       kind: 'BinaryExpression',
-      operator: parseBinaryOperator(operator),
-      left: convertAdditive(left),
-      right: convertMultiplicative(right),
+      operator,
+      left: convertAdditive(children[0]),
+      right: convertMultiplicative(children[2]),
     };
-
-    return node;
   }
 
-  throw new TreeToASTError('Invalid ADDITIVE');
+  return fail('Invalid ADDITIVE expression');
 }
 
 
-// ==========================================
-// Multiplication, division and modulo
-// ==========================================
+/* ==========================================
+   Multiplication, division and modulo
+========================================== */
 
 function convertMultiplicative(tree: Tree): ExpressionNode {
-  expectNode(tree, 'MULTIPLICATIVE');
-
-  const children = tree.children;
+  const children = expectChildren(tree);
 
   if (children.length === 1) {
     return convertUnary(children[0]);
   }
 
   if (children.length === 3) {
-    const [left, operator, right] = children;
-
-    const node: BinaryExpressionNode = {
-      kind: 'BinaryExpression',
-      operator: parseBinaryOperator(operator),
-      left: convertMultiplicative(left),
-      right: convertUnary(right),
+    const operators: Record<string, '*' | '/' | '%'> = {
+      MULTIPLY: '*',
+      DIVIDE: '/',
+      MODULO: '%',
     };
 
-    return node;
+    const operator = operators[tokenType(children[1])];
+
+    if (!operator) {
+      return fail('Invalid multiplicative operator');
+    }
+
+    return {
+      kind: 'BinaryExpression',
+      operator,
+      left: convertMultiplicative(children[0]),
+      right: convertUnary(children[2]),
+    };
   }
 
-  throw new TreeToASTError('Invalid MULTIPLICATIVE');
+  return fail('Invalid MULTIPLICATIVE expression');
 }
 
 
-// ==========================================
-// Unary operators
-// ==========================================
+/* ==========================================
+   Unary expressions
+========================================== */
 
 function convertUnary(tree: Tree): ExpressionNode {
-  expectNode(tree, 'UNARY');
-
-  const children = tree.children;
+  const children = expectChildren(tree);
 
   if (children.length === 1) {
     return convertPower(children[0]);
   }
 
   if (children.length === 2) {
-    const [operator, operand] = children;
+    const operator = tokenType(children[0]) === 'PLUS'
+      ? '+'
+      : '-';
 
-    const node: UnaryExpressionNode = {
+    return {
       kind: 'UnaryExpression',
-      operator: parseUnaryOperator(operator),
-      operand: convertUnary(operand),
+      operator,
+      operand: convertUnary(children[1]),
     };
-
-    return node;
   }
 
-  throw new TreeToASTError('Invalid UNARY');
+  return fail('Invalid UNARY expression');
 }
 
 
-// ==========================================
-// Exponentiation
-// ==========================================
+/* ==========================================
+   Power
+========================================== */
 
 function convertPower(tree: Tree): ExpressionNode {
-  expectNode(tree, 'POWER');
-
-  const children = tree.children;
+  const children = expectChildren(tree);
 
   if (children.length === 1) {
     return convertPostfix(children[0]);
   }
 
   if (children.length === 3) {
-    const [left, , right] = children;
-
-    const node: BinaryExpressionNode = {
+    return {
       kind: 'BinaryExpression',
       operator: '^',
-      left: convertPostfix(left),
-      right: convertUnary(right),
+      left: convertPostfix(children[0]),
+      right: convertUnary(children[2]),
     };
-
-    return node;
   }
 
-  throw new TreeToASTError('Invalid POWER');
+  return fail('Invalid POWER expression');
 }
 
 
-// ==========================================
-// Postfix operators
-// ==========================================
+/* ==========================================
+   Postfix expressions
+========================================== */
 
 function convertPostfix(tree: Tree): ExpressionNode {
-  expectNode(tree, 'POSTFIX');
-
-  const children = tree.children;
+  const children = expectChildren(tree);
 
   if (children.length === 1) {
     return convertPrimary(children[0]);
   }
 
   if (children.length === 2) {
-    const [operand] = children;
-
     return {
       kind: 'Factorial',
-      operand: convertPostfix(operand),
+      operand: convertPostfix(children[0]),
     };
   }
 
   if (children.length === 4) {
-    const [object, , index] = children;
-
     return {
       kind: 'IndexExpression',
-      object: convertPostfix(object),
-      index: convertExpression(index),
+      object: convertPostfix(children[0]),
+      index: convertExpression(children[2]),
     };
   }
 
-  throw new TreeToASTError('Invalid POSTFIX');
+  return fail('Invalid POSTFIX expression');
 }
 
 
-// ==========================================
-// Primary expressions
-// ==========================================
+/* ==========================================
+   Primary expressions
+========================================== */
 
 function convertPrimary(tree: Tree): ExpressionNode {
-  expectNode(tree, 'PRIMARY');
+  const children = expectChildren(tree);
 
-  const [child] = expectChildren(tree, 1);
+  // PRIMARY -> LPAREN EXPRESSION RPAREN
+  if (
+    children.length === 3 &&
+    isToken(children[0], 'LPAREN') &&
+    isToken(children[2], 'RPAREN')
+  ) {
+    return convertExpression(children[1]);
+  }
 
-  if (child.node.startsWith('NUM(')) {
+  if (children.length !== 1) {
+    return fail('Invalid PRIMARY expression');
+  }
+
+  const child = children[0];
+
+  if (isToken(child, 'NUM')) {
     return parseNumber(child);
   }
 
-  if (child.node.startsWith('ID(')) {
+  if (isToken(child, 'ID')) {
     return {
       kind: 'Identifier',
       name: parseIdentifier(child),
@@ -525,167 +463,163 @@ function convertPrimary(tree: Tree): ExpressionNode {
     case 'INTEGRATION':
       return convertIntegration(child);
 
-    case 'EXPRESSION':
-      return convertExpression(child);
+    case 'SUMMATION':
+      return convertSummation(child);
+
+    case 'FINITE_PRODUCT':
+      return convertFiniteProduct(child);
 
     default:
-      throw new TreeToASTError(
-        `Unknown PRIMARY expression: ${child.node}`
-      );
+      return fail(`Unknown PRIMARY expression: ${child.node}`);
   }
 }
 
 
-// ==========================================
-// Function calls
-// ==========================================
+/* ==========================================
+   Function calls
+========================================== */
 
-function convertFunctionCall(tree: Tree): FunctionCallNode {
-  expectNode(tree, 'FUNCTION_CALL');
+function convertFunctionCall(tree: Tree): ExpressionNode {
+  const children = expectChildren(tree);
 
-  const children = tree.children;
+  let name: string;
+  let args: ExpressionNode[];
 
   if (children.length === 3) {
-    const [id] = children;
-
-    return {
-      kind: 'FunctionCall',
-      name: parseIdentifier(id),
-      arguments: [],
-    };
+    name = parseIdentifier(children[0]);
+    args = [];
+  } else if (children.length === 4) {
+    name = parseIdentifier(children[0]);
+    args = convertArgumentList(children[2]);
+  } else {
+    return fail('Invalid FUNCTION_CALL');
   }
 
-  if (children.length === 4) {
-    const [id, , argumentsTree] = children;
-
-    return {
-      kind: 'FunctionCall',
-      name: parseIdentifier(id),
-      arguments: convertArgumentList(argumentsTree),
-    };
-  }
-
-  throw new TreeToASTError('Invalid FUNCTION_CALL');
+  // IMPORTANT:
+  // The Evaluator and SemanticAnalyzer expect "name",
+  // not "callee".
+  return {
+    kind: 'FunctionCall',
+    name,
+    arguments: args,
+  } as ExpressionNode;
 }
-
 
 function convertArgumentList(tree: Tree): ExpressionNode[] {
-  expectNode(tree, 'ARGUMENT_LIST');
+  if (tree.node !== 'ARGUMENT_LIST') {
+    return fail('Expected ARGUMENT_LIST');
+  }
 
-  const children = tree.children;
+  const children = expectChildren(tree);
 
   if (children.length === 1) {
-    return [
-      convertExpression(children[0]),
-    ];
+    return [convertExpression(children[0])];
   }
 
   if (children.length === 3) {
-    const [expression, , remaining] = children;
-
     return [
-      convertExpression(expression),
-      ...convertArgumentList(remaining),
+      convertExpression(children[0]),
+      ...convertArgumentList(children[2]),
     ];
   }
 
-  throw new TreeToASTError('Invalid ARGUMENT_LIST');
+  return fail('Invalid ARGUMENT_LIST');
 }
 
 
-// ==========================================
-// Differentiation
-// ==========================================
+/* ==========================================
+   Differentiation
+========================================== */
 
-function convertDifferentiation(tree: Tree): DerivativeNode {
-  expectNode(tree, 'DIFFERENTIATION');
-
-  const children = tree.children;
+function convertDifferentiation(tree: Tree): ExpressionNode {
+  const children = expectChildren(tree);
 
   if (children.length === 6) {
-    const [, , expression, , variable] = children;
-
     return {
       kind: 'Derivative',
-      expression: convertExpression(expression),
-      variable: parseIdentifier(variable),
+      expression: convertExpression(children[2]),
+      variable: parseIdentifier(children[4]),
       order: 1,
     };
   }
 
   if (children.length === 8) {
-    const [, , expression, , variable, , order] = children;
+    const order = Number(tokenValue(children[6], 'NUM'));
+
+    if (!Number.isInteger(order) || order < 1) {
+      return fail('Invalid derivative order');
+    }
 
     return {
       kind: 'Derivative',
-      expression: convertExpression(expression),
-      variable: parseIdentifier(variable),
-      order: Number(terminalValue(order, 'NUM')),
+      expression: convertExpression(children[2]),
+      variable: parseIdentifier(children[4]),
+      order,
     };
   }
 
-  throw new TreeToASTError('Invalid DIFFERENTIATION');
+  return fail('Invalid DIFFERENTIATION');
 }
 
 
-// ==========================================
-// Integration
-// ==========================================
+/* ==========================================
+   Integration
+========================================== */
 
-function convertIntegration(
-  tree: Tree
-): IndefiniteIntegralNode | DefiniteIntegralNode {
-  expectNode(tree, 'INTEGRATION');
-
-  const children = tree.children;
+function convertIntegration(tree: Tree): ExpressionNode {
+  const children = expectChildren(tree);
 
   if (children.length === 6) {
-    const [, , expression, , variable] = children;
-
     return {
       kind: 'IndefiniteIntegral',
-      expression: convertExpression(expression),
-      variable: parseIdentifier(variable),
+      expression: convertExpression(children[2]),
+      variable: parseIdentifier(children[4]),
     };
   }
 
   if (children.length === 10) {
-    const [, , expression, , variable, , lower, , upper] = children;
-
     return {
       kind: 'DefiniteIntegral',
-      expression: convertExpression(expression),
-      variable: parseIdentifier(variable),
-      lowerBound: convertExpression(lower),
-      upperBound: convertExpression(upper),
+      expression: convertExpression(children[2]),
+      variable: parseIdentifier(children[4]),
+      lowerBound: convertExpression(children[6]),
+      upperBound: convertExpression(children[8]),
     };
   }
 
-  throw new TreeToASTError('Invalid INTEGRATION');
+  return fail('Invalid INTEGRATION');
 }
 
 
-// ==========================================
-// Public converter
-// ==========================================
+/* ==========================================
+   Finite summation
+========================================== */
 
-export function treeToAST(tree: Tree): ProgramNode {
-  expectNode(tree, 'START');
-
-  const [statement] = tree.children;
-
-  if (!statement || statement.node !== 'STATEMENT') {
-    throw new TreeToASTError(
-      'START does not contain a valid STATEMENT'
-    );
-  }
+function convertSummation(tree: Tree): ExpressionNode {
+  const children = expectChildren(tree, 10);
 
   return {
-    kind: 'Program',
-    body: [
-      convertStatement(statement),
-    ],
+    kind: 'SummationExpression',
+    expression: convertExpression(children[2]),
+    variable: parseIdentifier(children[4]),
+    lowerBound: convertExpression(children[6]),
+    upperBound: convertExpression(children[8]),
   };
 }
 
-export default treeToAST;
+
+/* ==========================================
+   Finite product
+========================================== */
+
+function convertFiniteProduct(tree: Tree): ExpressionNode {
+  const children = expectChildren(tree, 10);
+
+  return {
+    kind: 'FiniteProductExpression',
+    expression: convertExpression(children[2]),
+    variable: parseIdentifier(children[4]),
+    lowerBound: convertExpression(children[6]),
+    upperBound: convertExpression(children[8]),
+  };
+}

@@ -1,5 +1,4 @@
 
-
 import Lexer from '../lexer/Lexer.ts';
 import InputStream from '../lexer/InputStream.ts';
 
@@ -65,7 +64,6 @@ export interface ExecutionResult {
 
   parseTree: Tree | null;
   ast: ProgramNode | null;
-
   diagnostics: CompilerDiagnostic[];
   parameters: ParameterInfo[];
 }
@@ -89,7 +87,6 @@ export default class Compiler {
   ) {
     this.lexer = lexer;
     this.workspace = workspace;
-
     this.evaluator = new Evaluator(workspace);
 
     this.semanticAnalyzer = new SemanticAnalyzer({
@@ -99,11 +96,21 @@ export default class Compiler {
 
 
   /* ========================================
+     Semantic analyzer configuration
+  ======================================== */
+
+  setAllowImplicitParameters(allow: boolean): void {
+    this.semanticAnalyzer = new SemanticAnalyzer({
+      allowImplicitParameters: allow,
+    });
+  }
+
+
+  /* ========================================
      Compilation pipeline
   ======================================== */
 
   compile(source: string): CompilationResult {
-
     const failure = (
       stage: CompilerDiagnostic['stage'],
       code: string,
@@ -125,7 +132,6 @@ export default class Compiler {
         'Input cannot be empty.'
       );
     }
-
 
     // ======================================
     // 1. Lexer
@@ -151,7 +157,6 @@ export default class Compiler {
       );
     }
 
-
     // ======================================
     // 2. Earley parser
     // ======================================
@@ -170,7 +175,6 @@ export default class Compiler {
           : 'An unknown parsing error occurred.'
       );
     }
-
 
     if (!parserResult.success || !parserResult.parseTree) {
       return failure(
@@ -192,7 +196,6 @@ export default class Compiler {
 
     try {
       ast = treeToAST(parseTree);
-
     } catch (error) {
       return {
         success: false,
@@ -233,7 +236,6 @@ export default class Compiler {
       };
     }
 
-
     // ======================================
     // Compilation succeeded
     // ======================================
@@ -254,7 +256,6 @@ export default class Compiler {
   ======================================== */
 
   execute(compilation: CompilationResult): ExecutionResult {
-
     if (!compilation.success || !compilation.ast) {
       return {
         success: false,
@@ -272,7 +273,6 @@ export default class Compiler {
       compilation.ast,
       this.workspace.symbolTable.toMap()
     );
-
 
     if (!semanticResult.success) {
       return {
@@ -307,7 +307,6 @@ export default class Compiler {
       compilation.ast
     );
 
-
     if (!evaluationResult.success) {
       return {
         success: false,
@@ -322,7 +321,6 @@ export default class Compiler {
         parameters: semanticResult.parameters,
       };
     }
-
 
     return {
       success: true,

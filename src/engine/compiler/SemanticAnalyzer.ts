@@ -1,5 +1,4 @@
 
-
 import type {
   ProgramNode,
   StatementNode,
@@ -7,8 +6,6 @@ import type {
   ComparisonNode,
   FunctionDefinitionNode,
   VariableAssignmentNode,
-  ExpressionStatementNode,
-  ConditionStatementNode,
 } from './AST.ts';
 
 
@@ -23,17 +20,20 @@ export type SymbolKind =
   | 'independent'
   | 'parameter';
 
+
 export interface SemanticSymbol {
   kind: SymbolKind;
 
   parameters?: string[];
 
   minArgs?: number;
+
   maxArgs?: number;
 
   defaultValue?: number;
 
   builtin?: boolean;
+
   mutable?: boolean;
 }
 
@@ -44,20 +44,29 @@ export interface SemanticSymbol {
 
 export interface SemanticDiagnostic {
   severity: 'error' | 'warning';
+
   code: string;
+
   message: string;
+
   symbol?: string;
 }
 
+
 export interface ParameterInfo {
   name: string;
+
   defaultValue: number;
 }
 
+
 export interface SemanticResult {
   success: boolean;
+
   diagnostics: SemanticDiagnostic[];
+
   parameters: ParameterInfo[];
+
   symbols: Map<string, SemanticSymbol>;
 }
 
@@ -71,6 +80,7 @@ const BUILTIN_CONSTANTS: Record<string, number> = {
   e: Math.E,
   tau: Math.PI * 2,
 };
+
 
 const BUILTIN_FUNCTIONS: Record<string, [number, number]> = {
   sin: [1, 1],
@@ -112,11 +122,14 @@ export default class SemanticAnalyzer {
 
   private allowImplicitParameters: boolean;
 
+
   constructor(options: {
     allowImplicitParameters?: boolean;
   } = {}) {
+
     this.allowImplicitParameters =
       options.allowImplicitParameters ?? true;
+
   }
 
 
@@ -140,30 +153,39 @@ export default class SemanticAnalyzer {
     this.registerBuiltins(symbols);
 
 
-    // Pass 1: Register function signatures.
-    // This allows functions to reference other functions
-    // declared later in the same program.
+    // Pass 1:
+    // Register function signatures.
+    //
+    // This allows functions to reference functions
+    // declared later in the program.
 
     for (const statement of program.body) {
+
       if (statement.kind === 'FunctionDefinition') {
+
         this.registerFunction(
           statement,
           symbols,
           diagnostics
         );
+
       }
+
     }
 
 
-    // Pass 2: Analyze statement bodies and expressions.
+    // Pass 2:
+    // Analyze statement bodies and expressions.
 
     for (const statement of program.body) {
+
       this.analyzeStatement(
         statement,
         symbols,
         diagnostics,
         parameters
       );
+
     }
 
 
@@ -178,6 +200,7 @@ export default class SemanticAnalyzer {
 
       symbols,
     };
+
   }
 
 
@@ -189,28 +212,38 @@ export default class SemanticAnalyzer {
     symbols: Map<string, SemanticSymbol>
   ): void {
 
-    for (const [name] of Object.entries(BUILTIN_CONSTANTS)) {
+    for (const name of Object.keys(BUILTIN_CONSTANTS)) {
+
       if (!symbols.has(name)) {
+
         symbols.set(name, {
           kind: 'constant',
           builtin: true,
           mutable: false,
         });
+
       }
+
     }
 
+
     if (!symbols.has('x')) {
+
       symbols.set('x', {
         kind: 'independent',
         builtin: true,
         mutable: false,
       });
+
     }
+
 
     for (const [name, [minArgs, maxArgs]] of Object.entries(
       BUILTIN_FUNCTIONS
     )) {
+
       if (!symbols.has(name)) {
+
         symbols.set(name, {
           kind: 'function',
           minArgs,
@@ -218,8 +251,11 @@ export default class SemanticAnalyzer {
           builtin: true,
           mutable: false,
         });
+
       }
+
     }
+
   }
 
 
@@ -240,6 +276,7 @@ export default class SemanticAnalyzer {
       message,
       symbol,
     });
+
   }
 
 
@@ -257,58 +294,77 @@ export default class SemanticAnalyzer {
 
     const existing = symbols.get(name);
 
+
     if (
       existing?.builtin ||
       existing?.kind === 'constant' ||
       existing?.kind === 'independent'
     ) {
+
       this.report(
         diagnostics,
         'RESERVED_NAME',
         `Cannot define a function named '${name}'. The name is reserved.`,
-        name,
+        name
       );
 
       return;
+
     }
+
 
     const seen = new Set<string>();
 
     for (const parameter of parameters) {
 
       if (seen.has(parameter)) {
+
         this.report(
           diagnostics,
           'DUPLICATE_PARAMETER',
           `Parameter '${parameter}' is declared more than once in function '${name}'.`,
-          parameter,
+          parameter
         );
+
       }
 
-      if (BUILTIN_CONSTANTS[parameter] !== undefined ||
-        BUILTIN_FUNCTIONS[parameter] !== undefined) {
+
+      if (
+        BUILTIN_CONSTANTS[parameter] !== undefined ||
+        BUILTIN_FUNCTIONS[parameter] !== undefined
+      ) {
+
         this.report(
           diagnostics,
           'RESERVED_PARAMETER',
           `Parameter '${parameter}' uses a reserved name.`,
-          parameter,
+          parameter
         );
+
       }
 
       seen.add(parameter);
+
     }
 
-    if (existing && existing.kind !== 'function' &&
-      existing.kind !== 'parameter') {
+
+    if (
+      existing &&
+      existing.kind !== 'function' &&
+      existing.kind !== 'parameter'
+    ) {
+
       this.report(
         diagnostics,
         'SYMBOL_REDEFINITION',
         `'${name}' is already defined as a ${existing.kind}.`,
-        name,
+        name
       );
 
       return;
+
     }
+
 
     symbols.set(name, {
       kind: 'function',
@@ -316,6 +372,7 @@ export default class SemanticAnalyzer {
       builtin: false,
       mutable: true,
     });
+
   }
 
 
@@ -339,7 +396,7 @@ export default class SemanticAnalyzer {
           new Set(),
           symbols,
           diagnostics,
-          parameters,
+          parameters
         );
 
         break;
@@ -351,7 +408,7 @@ export default class SemanticAnalyzer {
           statement,
           symbols,
           diagnostics,
-          parameters,
+          parameters
         );
 
         break;
@@ -363,24 +420,51 @@ export default class SemanticAnalyzer {
           statement,
           symbols,
           diagnostics,
-          parameters,
+          parameters
         );
 
         break;
 
 
-      case 'ConditionStatement':
+      case 'ConditionStatement': {
+
+        // Support both existing AST property names.
+        const conditionStatement = statement as
+          typeof statement & {
+            condition?: ComparisonNode;
+            comparison?: ComparisonNode;
+          };
+
+        const condition =
+          conditionStatement.condition ??
+          conditionStatement.comparison;
+
+        if (!condition) {
+
+          this.report(
+            diagnostics,
+            'INVALID_CONDITION',
+            'Condition statement has no comparison node.'
+          );
+
+          break;
+
+        }
 
         this.analyzeComparison(
-          statement.condition,
+          condition,
           new Set(),
           symbols,
           diagnostics,
-          parameters,
+          parameters
         );
 
         break;
+
+      }
+
     }
+
   }
 
 
@@ -399,46 +483,56 @@ export default class SemanticAnalyzer {
 
     const existing = symbols.get(name);
 
+
     if (
       existing?.builtin ||
       existing?.kind === 'constant' ||
       existing?.kind === 'independent'
     ) {
+
       this.report(
         diagnostics,
         'RESERVED_ASSIGNMENT',
         `Cannot assign a value to reserved identifier '${name}'.`,
-        name,
+        name
       );
 
       return;
+
     }
 
+
     if (existing?.kind === 'function') {
+
       this.report(
         diagnostics,
         'FUNCTION_ASSIGNMENT',
         `'${name}' is already a function.`,
-        name,
+        name
       );
 
       return;
+
     }
+
 
     this.analyzeExpression(
       value,
       new Set(),
       symbols,
       diagnostics,
-      parameters,
+      parameters
     );
+
 
     symbols.set(name, {
       kind: 'variable',
       mutable: true,
     });
 
+
     parameters.delete(name);
+
   }
 
 
@@ -453,9 +547,14 @@ export default class SemanticAnalyzer {
     parameters: Map<string, ParameterInfo>,
   ): void {
 
-    const { name, parameters: functionParameters, body } = statement;
+    const {
+      name,
+      parameters: functionParameters,
+      body,
+    } = statement;
 
     const registered = symbols.get(name);
+
 
     if (
       registered?.kind !== 'function' ||
@@ -465,15 +564,20 @@ export default class SemanticAnalyzer {
       return;
     }
 
+
+    // Function arguments are local to the function body.
+
     const localScope = new Set(functionParameters);
+
 
     this.analyzeExpression(
       body,
       localScope,
       symbols,
       diagnostics,
-      parameters,
+      parameters
     );
+
   }
 
 
@@ -494,7 +598,7 @@ export default class SemanticAnalyzer {
       localScope,
       symbols,
       diagnostics,
-      parameters,
+      parameters
     );
 
     this.analyzeExpression(
@@ -502,8 +606,9 @@ export default class SemanticAnalyzer {
       localScope,
       symbols,
       diagnostics,
-      parameters,
+      parameters
     );
+
   }
 
 
@@ -526,24 +631,28 @@ export default class SemanticAnalyzer {
 
 
       case 'Identifier':
+
         this.analyzeIdentifier(
           node.name,
           localScope,
           symbols,
           diagnostics,
-          parameters,
+          parameters
         );
+
         return;
 
 
       case 'UnaryExpression':
+
         this.analyzeExpression(
           node.operand,
           localScope,
           symbols,
           diagnostics,
-          parameters,
+          parameters
         );
+
         return;
 
 
@@ -554,7 +663,7 @@ export default class SemanticAnalyzer {
           localScope,
           symbols,
           diagnostics,
-          parameters,
+          parameters
         );
 
         this.analyzeExpression(
@@ -562,7 +671,7 @@ export default class SemanticAnalyzer {
           localScope,
           symbols,
           diagnostics,
-          parameters,
+          parameters
         );
 
         return;
@@ -571,33 +680,37 @@ export default class SemanticAnalyzer {
       case 'FunctionCall':
 
         for (const argument of node.arguments) {
+
           this.analyzeExpression(
             argument,
             localScope,
             symbols,
             diagnostics,
-            parameters,
+            parameters
           );
+
         }
 
         this.analyzeFunctionCall(
           node.name,
           node.arguments.length,
           symbols,
-          diagnostics,
+          diagnostics
         );
 
         return;
 
 
       case 'Factorial':
+
         this.analyzeExpression(
           node.operand,
           localScope,
           symbols,
           diagnostics,
-          parameters,
+          parameters
         );
+
         return;
 
 
@@ -608,7 +721,7 @@ export default class SemanticAnalyzer {
           localScope,
           symbols,
           diagnostics,
-          parameters,
+          parameters
         );
 
         this.analyzeExpression(
@@ -616,11 +729,15 @@ export default class SemanticAnalyzer {
           localScope,
           symbols,
           diagnostics,
-          parameters,
+          parameters
         );
 
         return;
 
+
+      /* ==================================
+         Differentiation
+      ================================== */
 
       case 'Derivative': {
 
@@ -628,30 +745,39 @@ export default class SemanticAnalyzer {
           !Number.isInteger(node.order) ||
           node.order <= 0
         ) {
+
           this.report(
             diagnostics,
             'INVALID_DERIVATIVE_ORDER',
             'The derivative order must be a positive integer.',
-            node.variable,
+            node.variable
           );
+
         }
+
 
         const derivativeScope = new Set([
           ...localScope,
           node.variable,
         ]);
 
+
         this.analyzeExpression(
           node.expression,
           derivativeScope,
           symbols,
           diagnostics,
-          parameters,
+          parameters
         );
 
         return;
+
       }
 
+
+      /* ==================================
+         Indefinite integration
+      ================================== */
 
       case 'IndefiniteIntegral': {
 
@@ -660,17 +786,23 @@ export default class SemanticAnalyzer {
           node.variable,
         ]);
 
+
         this.analyzeExpression(
           node.expression,
           integralScope,
           symbols,
           diagnostics,
-          parameters,
+          parameters
         );
 
         return;
+
       }
 
+
+      /* ==================================
+         Definite integration
+      ================================== */
 
       case 'DefiniteIntegral': {
 
@@ -679,21 +811,26 @@ export default class SemanticAnalyzer {
           node.variable,
         ]);
 
+
+        // The integration variable is local to the integrand.
+
         this.analyzeExpression(
           node.expression,
           integralScope,
           symbols,
           diagnostics,
-          parameters,
+          parameters
         );
 
-        // Bounds are evaluated in the outer scope.
+
+        // Integration bounds are evaluated in the outer scope.
+
         this.analyzeExpression(
           node.lowerBound,
           localScope,
           symbols,
           diagnostics,
-          parameters,
+          parameters
         );
 
         this.analyzeExpression(
@@ -701,12 +838,140 @@ export default class SemanticAnalyzer {
           localScope,
           symbols,
           diagnostics,
-          parameters,
+          parameters
         );
 
         return;
+
       }
+
+
+      /* ==================================
+         Finite summation
+      ================================== */
+
+      case 'SummationExpression': {
+
+        this.analyzeBoundedOperator(
+          node.expression,
+          node.variable,
+          node.lowerBound,
+          node.upperBound,
+          localScope,
+          symbols,
+          diagnostics,
+          parameters
+        );
+
+        return;
+
+      }
+
+
+      /* ==================================
+         Finite product
+      ================================== */
+
+      case 'FiniteProductExpression': {
+
+        this.analyzeBoundedOperator(
+          node.expression,
+          node.variable,
+          node.lowerBound,
+          node.upperBound,
+          localScope,
+          symbols,
+          diagnostics,
+          parameters
+        );
+
+        return;
+
+      }
+
     }
+
+  }
+
+
+  /* ========================================
+     Finite operator scope analysis
+  ======================================== */
+
+  /**
+   * Performs semantic analysis for operators such as:
+   *
+   * sum(expression, variable, lower, upper)
+   *
+   * product(expression, variable, lower, upper)
+   *
+   * The bounds use the surrounding scope.
+   * The expression uses a new scope containing the index.
+   */
+
+  private analyzeBoundedOperator(
+    expression: ExpressionNode,
+    variable: string,
+    lowerBound: ExpressionNode,
+    upperBound: ExpressionNode,
+    localScope: Set<string>,
+    symbols: Map<string, SemanticSymbol>,
+    diagnostics: SemanticDiagnostic[],
+    parameters: Map<string, ParameterInfo>,
+  ): void {
+
+    if (!/^[a-zA-Z_][a-zA-Z_0-9]*$/.test(variable)) {
+
+      this.report(
+        diagnostics,
+        'INVALID_ITERATION_VARIABLE',
+        `Invalid iteration variable '${variable}'.`,
+        variable
+      );
+
+      return;
+
+    }
+
+
+    // Bounds are evaluated outside the index's local scope.
+    // This permits a global variable with the same name to
+    // be referenced in a bound.
+
+    this.analyzeExpression(
+      lowerBound,
+      localScope,
+      symbols,
+      diagnostics,
+      parameters
+    );
+
+    this.analyzeExpression(
+      upperBound,
+      localScope,
+      symbols,
+      diagnostics,
+      parameters
+    );
+
+
+    // The iteration variable is local to the summand/product.
+    // It shadows any same-named global symbol without modifying it.
+
+    const iterationScope = new Set([
+      ...localScope,
+      variable,
+    ]);
+
+
+    this.analyzeExpression(
+      expression,
+      iterationScope,
+      symbols,
+      diagnostics,
+      parameters
+    );
+
   }
 
 
@@ -722,24 +987,32 @@ export default class SemanticAnalyzer {
     parameters: Map<string, ParameterInfo>,
   ): void {
 
+    // Locally bound identifiers do not require global symbols
+    // or automatically discovered parameters.
+
     if (localScope.has(name)) {
       return;
     }
 
+
     const symbol = symbols.get(name);
+
 
     if (!symbol) {
 
       if (!this.allowImplicitParameters) {
+
         this.report(
           diagnostics,
           'UNDEFINED_IDENTIFIER',
           `Identifier '${name}' has not been defined.`,
-          name,
+          name
         );
 
         return;
+
       }
+
 
       symbols.set(name, {
         kind: 'parameter',
@@ -753,23 +1026,31 @@ export default class SemanticAnalyzer {
       });
 
       return;
+
     }
 
+
     if (symbol.kind === 'function') {
+
       this.report(
         diagnostics,
         'FUNCTION_REQUIRES_CALL',
         `'${name}' is a function and must be called with parentheses.`,
-        name,
+        name
       );
+
     }
 
+
     if (symbol.kind === 'parameter') {
+
       parameters.set(name, {
         name,
         defaultValue: symbol.defaultValue ?? 1,
       });
+
     }
+
   }
 
 
@@ -786,27 +1067,34 @@ export default class SemanticAnalyzer {
 
     const symbol = symbols.get(name);
 
+
     if (!symbol) {
+
       this.report(
         diagnostics,
         'UNDEFINED_FUNCTION',
         `Function '${name}' is not defined.`,
-        name,
+        name
       );
 
       return;
+
     }
 
+
     if (symbol.kind !== 'function') {
+
       this.report(
         diagnostics,
         'NOT_A_FUNCTION',
         `'${name}' is a ${symbol.kind}, not a function.`,
-        name,
+        name
       );
 
       return;
+
     }
+
 
     const minArgs = symbol.minArgs ??
       symbol.parameters?.length ?? 0;
@@ -814,20 +1102,28 @@ export default class SemanticAnalyzer {
     const maxArgs = symbol.maxArgs ??
       symbol.parameters?.length ?? 0;
 
+
     if (
       argumentCount < minArgs ||
       argumentCount > maxArgs
     ) {
+
       const expected = minArgs === maxArgs
         ? `${minArgs}`
-        : `${minArgs} to ${maxArgs === Infinity ? 'unlimited' : maxArgs}`;
+        : `${minArgs} to ${maxArgs === Infinity
+          ? 'unlimited'
+          : maxArgs
+        }`;
 
       this.report(
         diagnostics,
         'INVALID_ARGUMENT_COUNT',
         `Function '${name}' expects ${expected} arguments, but received ${argumentCount}.`,
-        name,
+        name
       );
+
     }
+
   }
+
 }

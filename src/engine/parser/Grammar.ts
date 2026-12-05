@@ -1,3 +1,4 @@
+
 import Rule from './Rule.ts';
 
 export const T = (name: string) => `t/${name}`;
@@ -5,21 +6,40 @@ export const V = (name: string) => `v/${name}`;
 
 export const MATH_GRAMMAR: Rule[] = [
 
+  // ==========================================
+  // START
+  // ==========================================
+
   new Rule('START', [
     V('STATEMENT'),
     T('EOF'),
   ]),
+
+
+  // ==========================================
+  // STATEMENTS
+  // ==========================================
 
   new Rule('STATEMENT', [V('FUNCTION_DEFINITION')]),
   new Rule('STATEMENT', [V('ASSIGNMENT')]),
   new Rule('STATEMENT', [V('CONDITION')]),
   new Rule('STATEMENT', [V('EXPRESSION')]),
 
+
+  // ==========================================
+  // ASSIGNMENT
+  // ==========================================
+
   new Rule('ASSIGNMENT', [
     T('ID'),
     T('ASSIGN'),
     V('EXPRESSION'),
   ]),
+
+
+  // ==========================================
+  // FUNCTION DEFINITIONS
+  // ==========================================
 
   new Rule('FUNCTION_DEFINITION', [
     T('ID'),
@@ -37,6 +57,11 @@ export const MATH_GRAMMAR: Rule[] = [
     T('ASSIGN'),
     V('EXPRESSION'),
   ]),
+
+
+  // ==========================================
+  // PARAMETER LIST
+  // ==========================================
 
   new Rule('PARAMETER_LIST', [T('ID')]),
 
@@ -45,6 +70,11 @@ export const MATH_GRAMMAR: Rule[] = [
     T('COMMA'),
     V('PARAMETER_LIST'),
   ]),
+
+
+  // ==========================================
+  // CONDITIONS
+  // ==========================================
 
   new Rule('CONDITION', [
     V('EXPRESSION'),
@@ -88,7 +118,19 @@ export const MATH_GRAMMAR: Rule[] = [
     T('RPAREN'),
   ]),
 
-  new Rule('EXPRESSION', [V('ADDITIVE')]),
+
+  // ==========================================
+  // EXPRESSIONS
+  // ==========================================
+
+  new Rule('EXPRESSION', [
+    V('ADDITIVE'),
+  ]),
+
+
+  // ==========================================
+  // ADDITION AND SUBTRACTION
+  // ==========================================
 
   new Rule('ADDITIVE', [
     V('ADDITIVE'),
@@ -102,7 +144,14 @@ export const MATH_GRAMMAR: Rule[] = [
     V('MULTIPLICATIVE'),
   ]),
 
-  new Rule('ADDITIVE', [V('MULTIPLICATIVE')]),
+  new Rule('ADDITIVE', [
+    V('MULTIPLICATIVE'),
+  ]),
+
+
+  // ==========================================
+  // MULTIPLICATION, DIVISION AND MODULO
+  // ==========================================
 
   new Rule('MULTIPLICATIVE', [
     V('MULTIPLICATIVE'),
@@ -122,7 +171,14 @@ export const MATH_GRAMMAR: Rule[] = [
     V('UNARY'),
   ]),
 
-  new Rule('MULTIPLICATIVE', [V('UNARY')]),
+  new Rule('MULTIPLICATIVE', [
+    V('UNARY'),
+  ]),
+
+
+  // ==========================================
+  // UNARY OPERATORS
+  // ==========================================
 
   new Rule('UNARY', [
     T('PLUS'),
@@ -134,7 +190,14 @@ export const MATH_GRAMMAR: Rule[] = [
     V('UNARY'),
   ]),
 
-  new Rule('UNARY', [V('POWER')]),
+  new Rule('UNARY', [
+    V('POWER'),
+  ]),
+
+
+  // ==========================================
+  // POWER
+  // ==========================================
 
   new Rule('POWER', [
     V('POSTFIX'),
@@ -142,9 +205,18 @@ export const MATH_GRAMMAR: Rule[] = [
     V('UNARY'),
   ]),
 
-  new Rule('POWER', [V('POSTFIX')]),
+  new Rule('POWER', [
+    V('POSTFIX'),
+  ]),
 
-  new Rule('POSTFIX', [V('PRIMARY')]),
+
+  // ==========================================
+  // POSTFIX OPERATIONS
+  // ==========================================
+
+  new Rule('POSTFIX', [
+    V('PRIMARY'),
+  ]),
 
   new Rule('POSTFIX', [
     V('POSTFIX'),
@@ -158,11 +230,21 @@ export const MATH_GRAMMAR: Rule[] = [
     T('RBRACKET'),
   ]),
 
+
+  // ==========================================
+  // PRIMARY EXPRESSIONS
+  // ==========================================
+
   new Rule('PRIMARY', [T('NUM')]),
   new Rule('PRIMARY', [T('ID')]),
+
   new Rule('PRIMARY', [V('FUNCTION_CALL')]),
   new Rule('PRIMARY', [V('DIFFERENTIATION')]),
   new Rule('PRIMARY', [V('INTEGRATION')]),
+
+  // New finite mathematical operators.
+  new Rule('PRIMARY', [V('SUMMATION')]),
+  new Rule('PRIMARY', [V('FINITE_PRODUCT')]),
 
   new Rule('PRIMARY', [
     T('LPAREN'),
@@ -170,6 +252,11 @@ export const MATH_GRAMMAR: Rule[] = [
     T('RPAREN'),
   ]),
 
+
+  // ==========================================
+  // FUNCTION CALLS
+  // ==========================================
+
   new Rule('FUNCTION_CALL', [
     T('ID'),
     T('LPAREN'),
@@ -183,13 +270,25 @@ export const MATH_GRAMMAR: Rule[] = [
     T('RPAREN'),
   ]),
 
-  new Rule('ARGUMENT_LIST', [V('EXPRESSION')]),
+
+  // ==========================================
+  // FUNCTION ARGUMENT LIST
+  // ==========================================
+
+  new Rule('ARGUMENT_LIST', [
+    V('EXPRESSION'),
+  ]),
 
   new Rule('ARGUMENT_LIST', [
     V('EXPRESSION'),
     T('COMMA'),
     V('ARGUMENT_LIST'),
   ]),
+
+
+  // ==========================================
+  // DIFFERENTIATION
+  // ==========================================
 
   new Rule('DIFFERENTIATION', [
     T('DIFF'),
@@ -211,6 +310,14 @@ export const MATH_GRAMMAR: Rule[] = [
     T('RPAREN'),
   ]),
 
+
+  // ==========================================
+  // INTEGRATION
+  // ==========================================
+
+  // Indefinite integral:
+  // integrate(expression, variable)
+
   new Rule('INTEGRATION', [
     T('INTEGRATE'),
     T('LPAREN'),
@@ -220,8 +327,62 @@ export const MATH_GRAMMAR: Rule[] = [
     T('RPAREN'),
   ]),
 
+  // Definite integral:
+  // integrate(expression, variable, lower, upper)
+
   new Rule('INTEGRATION', [
     T('INTEGRATE'),
+    T('LPAREN'),
+    V('EXPRESSION'),
+    T('COMMA'),
+    T('ID'),
+    T('COMMA'),
+    V('EXPRESSION'),
+    T('COMMA'),
+    V('EXPRESSION'),
+    T('RPAREN'),
+  ]),
+
+
+  // ==========================================
+  // FINITE SUMMATION
+  // ==========================================
+
+  // sum(expression, index, lower, upper)
+  //
+  // Example:
+  // sum(i^2, i, 1, 5)
+  //
+  // Mathematical representation:
+  // Σ(i^2), where i ranges from 1 to 5.
+
+  new Rule('SUMMATION', [
+    T('SUM'),
+    T('LPAREN'),
+    V('EXPRESSION'),
+    T('COMMA'),
+    T('ID'),
+    T('COMMA'),
+    V('EXPRESSION'),
+    T('COMMA'),
+    V('EXPRESSION'),
+    T('RPAREN'),
+  ]),
+
+
+  // ==========================================
+  // FINITE PRODUCT
+  // ==========================================
+
+  // product(expression, index, lower, upper)
+  //
+  // The alias prod() is tokenized as PRODUCT too.
+  //
+  // Example:
+  // product(i, i, 1, 5)
+
+  new Rule('FINITE_PRODUCT', [
+    T('PRODUCT'),
     T('LPAREN'),
     V('EXPRESSION'),
     T('COMMA'),
