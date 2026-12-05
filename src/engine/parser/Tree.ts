@@ -2,8 +2,8 @@
 
 export default class Tree {
   node: string;
-  children: string[];
-  constructor(node: string, children: string[]) {
+  children: Tree[];
+  constructor(node: string, children: Tree[]) {
     this.node = node;
     this.children = children;
   }

@@ -13,11 +13,10 @@ function PlotterItem({ type, lexer, parse }) {
 
   const handleUpdate = (e) => {
     inputStream.input = e.target.value;
-    setParseTree(parse(inputStream));
+    setParseTree(parse(inputStream).parseTree);
     setInputStreamUpdated(prev => prev + 1);
   }
   useEffect(() => {
-    console.log(parseTree);
   }, [inputStreamUpdated])
   return (
     <div className="plotter-item">
