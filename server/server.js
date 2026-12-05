@@ -35,10 +35,17 @@ app.post("/api/chat", async (req, res) => {
 
     res.json({ reply: response.text });
   } catch (error) {
-    console.error("Gemini error:", error);
+    console.error("Gemini API error:", error);
 
-    res.status(500).json({
-      error: "Something went wrong",
+    const isQuotaError =
+      error.status === 429 ||
+      error.code === 429 ||
+      error.message?.includes("RESOURCE_EXHAUSTED");
+
+    res.status(isQuotaError ? 429 : 500).json({
+      reply: isQuotaError
+        ? "Daily API limit reached. Please try again later."
+        : "Something went wrong. Please try again later.",
     });
   }
 });

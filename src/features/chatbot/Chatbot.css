@@ -76,7 +76,7 @@
   justify-content: center;
   bottom: 15px;
   right: 15px;
-  background-color: #379c37;
+  background-color: #76c573;
   border: none;
   border-radius: 10px;
   cursor: pointer;
@@ -98,7 +98,7 @@
 }
 
 .sendBUTT:disabled {
-  background-color: #76c573;
+  background-color: #c5e2c3;
   cursor: not-allowed;
 }
 
@@ -172,7 +172,7 @@
 
 .message.user {
   align-self: flex-end;
-  background: #379c37;
+  background: #76c573;
   color: white;
   border-radius: 14px 14px 4px 14px;
 }
@@ -241,9 +241,33 @@
   justify-content: flex-start;
   min-height: 85vh;
 }
+.errorMessage {
+  background-color: #fff0f0;
+  color: #d9534f;
+  border: 1px solid #f5cccc;
+}
+.errorIcon {
+  color: #d9534f;
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+.errorContent {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.errorText {
+  color: #d9534f;
+  font-size: inherit;
+}
+.errorMessage p {
+  margin: 0;
+}
 
 @media (max-width: 600px) {
   .chatbotPAGE {
+    width: 100%;
+    max-width: 100%;
     min-height: 90vh;
     padding: 20px 0;
     gap: 15px;
@@ -255,9 +279,9 @@
   }
 
   .chatMessages {
-    width: 100%;
-    max-width: 100%;
-    padding: 10px 15px;
+    width: calc(100% - 30px);
+    max-width: 900px;
+    padding: 10px;
   }
 
   .message {
@@ -267,7 +291,8 @@
   }
 
   .messageInput {
-    width: 95%;
+    width: calc(100% - 30px);
+    max-width: 900px;
     min-height: 120px;
   }
 
@@ -278,6 +303,7 @@
 
   .clearBUTT {
     right: 65px;
+    bottom: 12px;
     font-size: 11px;
     padding: 0 9px;
   }

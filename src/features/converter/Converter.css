@@ -139,3 +139,64 @@
   border-color: #76c573;
   color: #379c37;
 }
+
+@media (max-width: 600px) {
+  .Converter-border {
+    min-height: 100vh;
+    height: auto;
+    padding: 20px 12px;
+    align-items: flex-start;
+    background-position: center;
+  }
+
+  .Converter-box {
+    width: 100%;
+    height: auto;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 15px;
+    gap: 20px;
+  }
+
+  .category-units {
+    width: 100%;
+    align-items: stretch;
+    justify-content: flex-start;
+  }
+
+  .category-units > div {
+    margin: 0;
+  }
+
+  .titles-conversion h1 {
+    font-size: 25px;
+  }
+
+  .value-conversion {
+    width: 100%;
+    height: auto;
+    min-height: auto;
+    margin: 0;
+    padding: 15px;
+  }
+
+  .formula-divider {
+    margin: 25px 0;
+  }
+
+  .formula-content {
+    flex-wrap: wrap;
+  }
+
+  .conversion-formula p {
+    font-size: 14px;
+    overflow-wrap: anywhere;
+  }
+  .Converter-box,
+  .value-conversion,
+  .Conversion-inputs,
+  .Unit-selector {
+    min-width: 0;
+    max-width: 100%;
+  }
+}
