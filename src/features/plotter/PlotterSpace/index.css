@@ -1,0 +1,112 @@
+.plotter {
+  position: relative;
+  isolation: isolate;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* The graph always fills the available workspace. */
+.plotter > .plotter-space {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+/* The sidebar overlays the graph without affecting its dimensions. */
+.plotter > .plotter-sidebar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 10;
+  flex: none;
+}
+
+.plotter-space {
+  position: relative;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.plotter-space.is-dragging {
+  cursor: grabbing;
+}
+
+.plotter-space-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.plotter-space-empty {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  color: var(--text-secondary, #888888);
+  font-size: 14px;
+  pointer-events: none;
+}
+
+.plotter-space-controls {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px;
+  border: 1px solid var(--border-color, rgba(128, 128, 128, 0.2));
+  border-radius: 9px;
+  background: #333333;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  cursor: default;
+  color:#fff;
+}
+
+.plotter-space-controls button {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  place-items: center;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-primary, inherit);
+  cursor: pointer;
+  transition: background 120ms ease;
+}
+
+.plotter-space-controls button:hover {
+  background: var(--hover-color, rgba(128, 128, 128, 0.18));
+}
+
+.plotter-space-controls button svg {
+  width: 16px;
+  height: 16px;
+}
+
+.plotter-space-hint {
+  position: absolute;
+  right: 14px;
+  bottom: 10px;
+  z-index: 2;
+  padding: 5px 9px;
+  border-radius: 6px;
+  background: var(--surface-color, rgba(30, 30, 30, 0.75));
+  color: var(--text-secondary, #888888);
+  font-size: 11px;
+  pointer-events: none;
+  opacity: 0.8;
+}

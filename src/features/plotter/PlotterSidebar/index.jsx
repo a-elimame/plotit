@@ -1,4 +1,3 @@
-
 import {
   ChevronsLeft,
   ChevronsRight,
@@ -8,9 +7,8 @@ import {
   Undo2,
 } from 'lucide-react';
 
-import { useReducer, useRef, useState } from 'react';
+import { useEffect, useReducer, useRef, useState } from 'react';
 
-import Lexer from '../../../engine/lexer/Lexer.ts';
 import PlotterItemList from './PlotterItemList';
 
 import './index.css';
@@ -19,7 +17,6 @@ function createItem(id) {
   return {
     id,
     value: '',
-    lexer: new Lexer(),
   };
 }
 
@@ -41,7 +38,6 @@ function commit(state, nextPresent) {
 
 function historyReducer(state, action) {
   switch (action.type) {
-
     case 'ADD':
       return commit(state, [...state.present, action.item]);
 
@@ -103,7 +99,7 @@ function historyReducer(state, action) {
   }
 }
 
-function PlotterSidebar() {
+function PlotterSidebar({ compiler, onItemsChange }) {
   const [history, dispatch] = useReducer(
     historyReducer,
     initialState
@@ -115,6 +111,10 @@ function PlotterSidebar() {
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   const items = history.present;
+
+  useEffect(() => {
+    onItemsChange?.(items);
+  }, [items, onItemsChange]);
 
   const addItem = () => {
     dispatch({
@@ -231,6 +231,7 @@ function PlotterSidebar() {
       {!collapsed && (
         <PlotterItemList
           items={items}
+          compiler={compiler}
           onItemChange={updateItem}
           onItemRemove={removeItem}
         />

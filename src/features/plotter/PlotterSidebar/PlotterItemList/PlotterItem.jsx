@@ -1,96 +1,261 @@
 
-import { useMemo } from 'react';
+import {
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 
-import ExpressionItem from './items/ExpressionItem';
-import InputStream from '../../../../engine/lexer/InputStream.ts';
-import { V } from '../../../../engine/parser/Grammar.ts';
+import ExpressionItem from './items/ExpressionItem.jsx';
 
-const ITEM_COMPONENTS = {
-  EXPRESSION: ExpressionItem,
-};
+import Evaluator from '../../../../engine/evaluator/Evaluator.ts';
 
-function getStatementType(parseTree) {
-  const statement = parseTree?.children?.find(
-    child => child.node === 'STATEMENT'
+function getParameterRange(value) {
+  const radius = Math.max(10, Math.abs(value));
+
+  const min = value - radius;
+  const max = value + radius;
+
+  const rawStep = (max - min) / 200;
+  const step = Math.pow(
+    10,
+    Math.floor(Math.log10(rawStep))
   );
 
-  return statement?.children?.[0]?.node ?? null;
+  return { min, max, step };
 }
 
-function PlotterItem({ item, parse, onChange, onRemove }) {
-  const { id, value, lexer } = item;
+function registerParameter(workspace, name, value) {
+  const range = getParameterRange(value);
+  const store = workspace.parameterStore;
 
-  const parseResult = useMemo(() => {
-    if (!value.trim()) return null;
+  store.delete(name);
+
+  store.register(name, {
+    value,
+    defaultValue: value,
+    min: range.min,
+    max: range.max,
+    step: range.step,
+  });
+
+  // The evaluator checks the symbol table before reading ParameterStore.
+  workspace.symbolTable.set(name, {
+    kind: 'parameter',
+    defaultValue: value,
+    mutable: true,
+    builtin: false,
+  });
+
+  return store.get(name);
+}
+
+function ensureImplicitParameter(workspace, info) {
+  const currentSymbol = workspace.getSymbol(info.name);
+
+  if (
+    currentSymbol &&
+    currentSymbol.kind !== 'parameter'
+  ) {
+    return;
+  }
+
+  const defaultValue = Number.isFinite(info.defaultValue)
+    ? info.defaultValue
+    : 1;
+
+  if (!workspace.parameterStore.has(info.name)) {
+    const range = getParameterRange(defaultValue);
+
+    workspace.parameterStore.register(info.name, {
+      value: defaultValue,
+      defaultValue,
+      min: range.min,
+      max: range.max,
+      step: range.step,
+    });
+  }
+
+  if (!currentSymbol) {
+    workspace.symbolTable.set(info.name, {
+      kind: 'parameter',
+      defaultValue,
+      mutable: true,
+      builtin: false,
+    });
+  }
+}
+
+function PlotterItem({
+  item,
+  compiler,
+  onChange,
+  onRemove,
+  onParameterChange,
+}) {
+  const { id, value } = item;
+
+  const declarationRef = useRef(null);
+  const [parameter, setParameter] = useState(null);
+
+  const compilation = useMemo(() => {
+    if (!value?.trim()) return null;
 
     try {
-      const inputStream = new InputStream(
-        '',
-        lexer.tokenize.bind(lexer)
+      return compiler.compile(value);
+    } catch (error) {
+      console.error(`[Plotter ${id}] Compilation failed:`, error);
+      return null;
+    }
+  }, [compiler, id, value]);
+
+  const statement = compilation?.ast?.body?.[0] ?? null;
+
+  const nextDeclaration =
+    compilation?.success &&
+      statement?.kind === 'VariableAssignment'
+      ? statement
+      : null;
+
+  const declarationSignature = nextDeclaration
+    ? `${nextDeclaration.name}\u0000${value}`
+    : null;
+
+  useLayoutEffect(() => {
+    const workspace = compiler.workspace;
+    const store = workspace.parameterStore;
+    const evaluator = new Evaluator(workspace);
+
+    const previousDeclaration = declarationRef.current;
+
+    const declarationChanged =
+      previousDeclaration?.signature !== declarationSignature;
+
+    let changedWorkspace = false;
+    let initialValue;
+
+    // Evaluate a new assignment while the previous parameter is
+    // still available. This also permits expressions such as b = a + 2.
+    if (nextDeclaration && declarationChanged) {
+      try {
+        initialValue = evaluator.evaluateAt(
+          nextDeclaration.value,
+          'x',
+          0
+        );
+      } catch {
+        initialValue = undefined;
+      }
+    }
+
+    // Remove the previous parameter if this item now declares
+    // something else or is no longer a valid assignment.
+    if (
+      declarationChanged &&
+      previousDeclaration &&
+      previousDeclaration.name !== nextDeclaration?.name
+    ) {
+      store.delete(previousDeclaration.name);
+      workspace.symbolTable.delete(previousDeclaration.name);
+      changedWorkspace = true;
+    }
+
+    // Register parameters discovered by semantic analysis.
+    // Do not create an implicit parameter for the variable
+    // currently being explicitly assigned.
+    if (compilation?.success) {
+      for (const info of compilation.parameters ?? []) {
+        if (info.name === nextDeclaration?.name) continue;
+
+        const existed = store.has(info.name);
+
+        ensureImplicitParameter(workspace, info);
+
+        if (!existed && store.has(info.name)) {
+          changedWorkspace = true;
+        }
+      }
+    }
+
+    // An assignment in the plotter represents a slider,
+    // rather than an ordinary immutable plotted variable.
+    if (
+      nextDeclaration &&
+      declarationChanged &&
+      Number.isFinite(initialValue)
+    ) {
+      registerParameter(
+        workspace,
+        nextDeclaration.name,
+        initialValue
       );
 
-      inputStream.input = value;
-
-      const result = parse(inputStream);
-
-      const success = result?.success === true || result?.success === 1;
-
-      console.log(`[Plotter ${id}]`, {
-        input: value,
-        tokens: inputStream.tokenList.map(token => ({
-          type: token.type,
-          lexeme: token.lexeme,
-        })),
-        parserResult: result,
-        success,
-      });
-
-      return {
-        success,
-        parseTree: result?.parseTree ?? null,
-      };
-
-    } catch (error) {
-      console.error(`[Plotter ${id}] Parsing exception:`, error);
-
-      return {
-        success: false,
-        parseTree: null,
-      };
+      changedWorkspace = true;
     }
-  }, [id, value, lexer, parse]);
 
-  const parseStatus = !value.trim()
+    declarationRef.current = nextDeclaration
+      ? {
+        name: nextDeclaration.name,
+        signature: declarationSignature,
+      }
+      : null;
+
+    const nextParameter = nextDeclaration
+      ? store.get(nextDeclaration.name) ?? null
+      : null;
+
+    setParameter(nextParameter);
+
+    // Force the shared plotter workspace to resample its curves.
+    if (changedWorkspace) {
+      onParameterChange?.();
+    }
+  }, [
+    compiler,
+    compilation,
+    declarationSignature,
+    nextDeclaration,
+    onParameterChange,
+  ]);
+
+  const parseStatus = !value?.trim()
     ? 'empty'
-    : parseResult?.success
+    : compilation?.success
       ? 'valid'
       : 'invalid';
 
-  const statementType = parseStatus === 'valid'
-    ? getStatementType(parseResult.parseTree)
-    : null;
+  const handleUpdate = (event) => {
+    onChange(id, event.target.value);
+  };
 
-  const ItemComponent = ITEM_COMPONENTS[statementType] ?? ExpressionItem;
+  const handleParameterChange = (nextValue) => {
+    if (!parameter) return;
 
-  console.log(`[Plotter ${id}] UI status:`, {
-    parseStatus,
-    statementType,
-    component: ItemComponent.name,
-  });
+    const updated = compiler.workspace.setParameterValue(
+      parameter.name,
+      nextValue
+    );
 
-  const handleUpdate = (e) => {
-    onChange(id, e.target.value);
+    if (!updated) return;
+
+    const nextParameter = compiler.workspace.getParameter(
+      parameter.name
+    );
+
+    setParameter(nextParameter);
+
+    onParameterChange?.();
   };
 
   return (
     <div className="plotter-item">
-
-      <ItemComponent
+      <ExpressionItem
         id={id}
         value={value}
         handleUpdate={handleUpdate}
         parseStatus={parseStatus}
-        parseTree={parseResult?.parseTree ?? null}
+        parameter={parameter}
+        onParameterChange={handleParameterChange}
       />
 
       {onRemove && (
@@ -104,7 +269,6 @@ function PlotterItem({ item, parse, onChange, onRemove }) {
           ×
         </button>
       )}
-
     </div>
   );
 }

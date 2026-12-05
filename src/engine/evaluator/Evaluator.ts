@@ -1,5 +1,4 @@
 
-
 import type {
   ProgramNode,
   StatementNode,
@@ -82,13 +81,18 @@ export default class Evaluator {
 
     } catch (error) {
 
+      const codedError = error as { code?: unknown };
+
       return {
         success: false,
         values,
         error: {
-          code: error instanceof EvaluationError
-            ? error.code
-            : 'UNKNOWN_EVALUATION_ERROR',
+          code:
+            error instanceof EvaluationError
+              ? error.code
+              : typeof codedError?.code === 'string'
+                ? codedError.code
+                : 'UNKNOWN_EVALUATION_ERROR',
 
           message: error instanceof Error
             ? error.message
@@ -331,23 +335,15 @@ export default class Evaluator {
     localScope: ReadonlyMap<string, number>
   ): number {
 
-    // 1. Function-local variables and arguments.
-
     if (localScope.has(name)) {
       return localScope.get(name)!;
     }
-
-
-    // 2. Built-in constants.
 
     const builtinConstant = BUILTIN_CONSTANTS.get(name);
 
     if (builtinConstant) {
       return builtinConstant.value;
     }
-
-
-    // 3. Workspace symbols.
 
     const symbol = this.workspace.getSymbol(name);
 
@@ -357,9 +353,6 @@ export default class Evaluator {
         `Identifier '${name}' is not defined.`
       );
     }
-
-
-    // 4. Free parameters.
 
     if (symbol.kind === 'parameter') {
 
@@ -378,9 +371,6 @@ export default class Evaluator {
         `Parameter '${name}' has no value.`
       );
     }
-
-
-    // 5. Ordinary variables.
 
     if (symbol.kind === 'variable') {
 
@@ -414,11 +404,12 @@ export default class Evaluator {
       }
     }
 
-
-    if (symbol.kind === 'constant' && typeof symbol.value === 'number') {
+    if (
+      symbol.kind === 'constant' &&
+      typeof symbol.value === 'number'
+    ) {
       return symbol.value;
     }
-
 
     if (symbol.kind === 'independent') {
       throw new EvaluationError(
@@ -427,14 +418,12 @@ export default class Evaluator {
       );
     }
 
-
     if (symbol.kind === 'function') {
       throw new EvaluationError(
         'FUNCTION_REQUIRES_CALL',
         `Function '${name}' must be called with parentheses.`
       );
     }
-
 
     throw new EvaluationError(
       'INVALID_IDENTIFIER',
@@ -456,27 +445,24 @@ export default class Evaluator {
       this.evaluateExpression(argument, localScope)
     );
 
-
-    // Built-in functions.
-
     const builtin = getBuiltin(node.name);
 
     if (builtin) {
       return builtin.evaluate(args);
     }
 
-
-    // User-defined functions.
-
     const symbol = this.workspace.getSymbol(node.name);
 
-    if (!symbol || symbol.kind !== 'function' || !symbol.definition) {
+    if (
+      !symbol ||
+      symbol.kind !== 'function' ||
+      !symbol.definition
+    ) {
       throw new EvaluationError(
         'UNDEFINED_FUNCTION',
         `Function '${node.name}' is not defined.`
       );
     }
-
 
     if (this.functionDepth >= this.MAX_FUNCTION_DEPTH) {
       throw new EvaluationError(
@@ -485,7 +471,6 @@ export default class Evaluator {
       );
     }
 
-
     const fn = new FunctionValue(symbol.definition);
 
     this.functionDepth++;
@@ -493,10 +478,8 @@ export default class Evaluator {
     try {
       const result = fn.invoke(
         args,
-        (expression, scope) => this.evaluateExpression(
-          expression,
-          scope
-        )
+        (expression, scope) =>
+          this.evaluateExpression(expression, scope)
       );
 
       return this.assertFinite(result);
@@ -565,7 +548,6 @@ export default class Evaluator {
     }
 
     const x = this.resolveIdentifier(node.variable, localScope);
-
     const h = 1e-3 * Math.max(1, Math.abs(x));
 
     const evaluateAt = (value: number) => {
@@ -618,7 +600,6 @@ export default class Evaluator {
     }
 
     const intervals = 256;
-
     const h = (upper - lower) / intervals;
 
     const evaluateAt = (x: number) => {
@@ -631,7 +612,6 @@ export default class Evaluator {
     let sum = evaluateAt(lower) + evaluateAt(upper);
 
     for (let i = 1; i < intervals; i++) {
-
       const x = lower + i * h;
 
       sum += (i % 2 === 0 ? 2 : 4) * evaluateAt(x);
@@ -691,5 +671,4 @@ export default class Evaluator {
       new Map([[variable, value]])
     );
   }
-
 }

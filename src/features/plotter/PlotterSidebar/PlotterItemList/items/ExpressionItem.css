@@ -1,0 +1,201 @@
+
+.expression-item-content {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  height: auto;
+  padding: 10px 14px;
+}
+
+.expression-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+}
+
+/* Small, restrained expression identity. */
+.expression-editor-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 18px;
+}
+
+.expression-editor-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-secondary, #929292);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.015em;
+  text-transform: none;
+}
+
+.expression-editor-label::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--expression-accent, #5b8def);
+}
+
+/* Quiet status text, without attention-grabbing badges. */
+.expression-status {
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-size: 10px;
+  font-weight: 450;
+}
+
+.expression-status.empty {
+  color: var(--text-secondary, #888);
+}
+
+.expression-status.valid {
+  color: #80ad92;
+}
+
+.expression-status.invalid {
+  color: #cc8585;
+}
+
+/* A single, understated mathematical input surface. */
+.expression-input-shell {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  padding: 8px 10px;
+  overflow-x: auto;
+
+  border: 1px solid transparent;
+  border-radius: 6px;
+
+  background: transparent;
+
+  transition:
+    background 140ms ease,
+    border-color 140ms ease;
+}
+
+.expression-input-shell:focus-within {
+  background: color-mix(
+    in srgb,
+    var(--expression-accent, #5b8def) 4%,
+    transparent
+  );
+
+  border-color: color-mix(
+    in srgb,
+    var(--expression-accent, #5b8def) 28%,
+    transparent
+  );
+
+  box-shadow: none;
+}
+
+.expression-input-shell.invalid {
+  border-color: transparent;
+}
+
+.expression-input-shell.invalid:focus-within {
+  border-color: rgba(204, 133, 133, 0.45);
+}
+
+.expression-editable {
+  width: 100%;
+  min-width: max-content;
+  min-height: 25px;
+  outline: none;
+
+  white-space: pre;
+  color: var(--text-primary, #e6e6e6);
+  caret-color: var(--expression-accent, #5b8def);
+}
+
+.expression-editable.is-editing {
+  font-family:
+    'KaTeX_Main',
+    'Cambria Math',
+    'STIX Two Math',
+    'Times New Roman',
+    serif;
+
+  font-size: 19px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.expression-editable.is-rendered {
+  display: flex;
+  align-items: center;
+  font-size: 19px;
+  line-height: 1.5;
+  cursor: text;
+}
+
+.expression-editable:empty::before {
+  content: attr(data-placeholder);
+  color: var(--text-secondary, #858585);
+  opacity: 0.55;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 400;
+  pointer-events: none;
+}
+
+/*
+ * No rainbow syntax highlighting.
+ * The expression color belongs to the expression row,
+ * not individual characters.
+ */
+.expression-token.number,
+.expression-token.function,
+.expression-token.constant,
+.expression-token.variable,
+.expression-token.operator,
+.expression-token.punctuation,
+.expression-token.other {
+  color: inherit;
+  font-weight: 400;
+}
+
+.expression-token.function {
+  font-style: normal;
+}
+
+.expression-token.variable {
+  font-style: italic;
+}
+
+.expression-token.number,
+.expression-token.operator,
+.expression-token.punctuation {
+  font-style: normal;
+}
+
+.expression-editable.is-rendered .katex {
+  color: var(--text-primary, #e6e6e6);
+  font-size: 1.08em;
+}
+
+.expression-editable.is-rendered .katex-display {
+  margin: 0;
+}
+
+@media (max-width: 520px) {
+  .expression-item-content {
+    padding: 9px 10px;
+  }
+
+  .expression-editable.is-editing,
+  .expression-editable.is-rendered {
+    font-size: 17px;
+  }
+}

@@ -286,8 +286,7 @@ export default class SemanticAnalyzer {
       }
 
       if (BUILTIN_CONSTANTS[parameter] !== undefined ||
-        BUILTIN_FUNCTIONS[parameter] !== undefined ||
-        parameter === 'x') {
+        BUILTIN_FUNCTIONS[parameter] !== undefined) {
         this.report(
           diagnostics,
           'RESERVED_PARAMETER',

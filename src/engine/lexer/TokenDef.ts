@@ -1,4 +1,5 @@
-import Token from "./Token";
+
+import Token from './Token';
 
 export class TokenDef {
   name: string;
@@ -21,9 +22,19 @@ export class TokenDef {
 
 export const EOF = new Token('EOF', '');
 
+const ID = new TokenDef(
+  'ID',
+  '^[a-zA-Z_][a-zA-Z_0-9]*$',
+  [],
+  false
+);
 
-const ID = new TokenDef('ID', '^[a-zA-Z_][a-zA-Z_0-9]*$', [], true);
-const NUM = new TokenDef('NUM', '^(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)(?:[eE][+-]?[0-9]+)?$', [], true);
+const NUM = new TokenDef(
+  'NUM',
+  '^(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)(?:[eE][+-]?[0-9]+)?$',
+  [],
+  false
+);
 
 const LPAREN = new TokenDef('LPAREN', '^\\($', [], true);
 const RPAREN = new TokenDef('RPAREN', '^\\)$', [], true);
@@ -43,23 +54,44 @@ const MODULO = new TokenDef('MODULO', '^%$', [], true);
 
 const FACTORIAL = new TokenDef('FACTORIAL', '^!$', [], true);
 
-const NOT_EQUALS = new TokenDef('NOT_EQUALS', '^!=$', [FACTORIAL], true);
+const NOT_EQUALS = new TokenDef(
+  'NOT_EQUALS',
+  '^!=$',
+  [FACTORIAL],
+  true
+);
 
 const LESS_THAN = new TokenDef('LESS_THAN', '^<$', [], true);
-const LESS_EQUAL = new TokenDef('LESS_EQUAL', '^<=$', [LESS_THAN], true);
+
+const LESS_EQUAL = new TokenDef(
+  'LESS_EQUAL',
+  '^<=$',
+  [LESS_THAN],
+  true
+);
 
 const GREATER_THAN = new TokenDef('GREATER_THAN', '^>$', [], true);
-const GREATER_EQUAL = new TokenDef('GREATER_EQUAL', '^>=$', [GREATER_THAN], true);
+
+const GREATER_EQUAL = new TokenDef(
+  'GREATER_EQUAL',
+  '^>=$',
+  [GREATER_THAN],
+  true
+);
 
 const EQUALS = new TokenDef('EQUALS', '^=$', [], true);
 const COMMA = new TokenDef('COMMA', '^,$', [], true);
 
 const DIFF = new TokenDef('DIFF', '^diff$', [ID], true);
-const INTEGRATE = new TokenDef('INTEGRATE', '^integrate$', [ID], true);
+
+const INTEGRATE = new TokenDef(
+  'INTEGRATE',
+  '^integrate$',
+  [ID],
+  true
+);
 
 const ASSIGN = new TokenDef('ASSIGN', '^:=$', [], true);
-
-
 
 export const TOKENS_DEF: TokenDef[] = [
   ID,

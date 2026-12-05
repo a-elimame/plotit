@@ -1,14 +1,17 @@
 
 import PlotterItem from './PlotterItem.jsx';
-import parse from '../../../../engine/parser/Parser.ts';
 
 import './index.css';
 
-function PlotterItemList({ items, onItemChange, onItemRemove }) {
-
+function PlotterItemList({
+  items,
+  compiler,
+  onItemChange,
+  onItemRemove,
+  onParameterChange,
+}) {
   return (
     <div className="plotter-item-list">
-
       {items.length === 0 && (
         <div className="plotter-item-list-empty">
           No items yet. Press + to add an expression.
@@ -19,12 +22,12 @@ function PlotterItemList({ items, onItemChange, onItemRemove }) {
         <PlotterItem
           key={item.id}
           item={item}
-          parse={parse}
+          compiler={compiler}
           onChange={onItemChange}
           onRemove={onItemRemove}
+          onParameterChange={onParameterChange}
         />
       ))}
-
     </div>
   );
 }
