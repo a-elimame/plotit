@@ -7,7 +7,8 @@ import {
   Ruler,
   BotMessageSquare,
   Languages,
-  Sun
+  Sun,
+  Home
 } from 'lucide-react';
 
 import Logo from '../../../assets/plotit-logo.png';
@@ -26,8 +27,8 @@ function Navbar() {
         <nav className="nav-links">
           <ul>
             <li onClick={() => navigate('/')}>
-              <Search size={32} strokeWidth={1} />
-              <span>Solutions</span>
+              <Home size={32} strokeWidth={1} />
+              <span>Home</span>
             </li>
 
             <li onClick={() => navigate('/calculator')}>
@@ -55,17 +56,6 @@ function Navbar() {
 
       <div className="nav-right">
         <ul>
-          <li>
-            <button>
-              <Languages size={32} strokeWidth={1} />
-            </button>
-          </li>
-
-          <li>
-            <button>
-              <Sun size={32} strokeWidth={1} />
-            </button>
-          </li>
         </ul>
       </div>
 

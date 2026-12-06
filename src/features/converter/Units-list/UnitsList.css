@@ -47,11 +47,11 @@
 }
 
 .Units-list button.active {
-  color: #ffffff;
-  background-color: #243b55;
+  color:#55575a;
+  background-color: #e2e3e5
 }
 .active .iconx {
-  color: #76c573;
+  color:  black;
 }
 .mobile-category {
   display: none;

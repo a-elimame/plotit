@@ -318,3 +318,248 @@
     padding: 0 12px;
   }
 }
+
+
+
+.typingMessage {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  min-width: 85px;
+  animation: typingFadeIn 250ms ease-out both;
+}
+
+.typingLabel {
+  font-size: 13px;
+  opacity: 0.65;
+}
+
+.typingDots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.typingDots span {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.45;
+  animation: typingBounce 1.2s infinite ease-in-out;
+}
+
+.typingDots span:nth-child(1) {
+  animation-delay: 0ms;
+}
+
+.typingDots span:nth-child(2) {
+  animation-delay: 150ms;
+}
+
+.typingDots span:nth-child(3) {
+  animation-delay: 300ms;
+}
+
+@keyframes typingBounce {
+  0%, 60%, 100% {
+    transform: translateY(0);
+    opacity: 0.35;
+  }
+
+  30% {
+    transform: translateY(-5px);
+    opacity: 1;
+  }
+}
+
+@keyframes typingFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .typingMessage,
+  .typingDots span {
+    animation: none;
+  }
+}
+
+
+/* MathLive button */
+.mathBUTT {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--border-color, #dedede);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary, #777);
+  cursor: pointer;
+  transition: 150ms ease;
+}
+
+.mathBUTT:hover,
+.mathBUTT.active {
+  border-color: #76c573;
+  background: rgba(118, 197, 115, 0.12);
+  color: #379c37;
+}
+
+/* Equation editor panel */
+.mathEditorPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  margin-bottom: 12px;
+  padding: 14px;
+  border: 1px solid var(--border-color, #dedede);
+  border-radius: 12px;
+  background: var(--background-primary, #fff);
+  animation: mathPanelEnter 180ms ease-out;
+}
+
+.mathEditorHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.mathEditorTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-primary, #282828);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.mathEditorTitle svg {
+  color: #379c37;
+}
+
+.mathEditorClose {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary, #888);
+  cursor: pointer;
+}
+
+.mathEditorClose:hover {
+  background: rgba(118, 197, 115, 0.12);
+  color: #379c37;
+}
+
+/* MathLive field */
+.chatMathField {
+  display: block;
+  width: 100%;
+  min-height: 54px;
+  padding: 12px;
+  overflow-x: auto;
+  border: 1px solid var(--border-color, #dedede);
+  border-radius: 8px;
+  outline: none;
+  background: var(--background-secondary, #fafafa);
+  color: var(--text-primary, #282828);
+  font-size: 21px;
+  --hue: 118;
+  --caret-color: #379c37;
+  --selection-background-color: rgba(118, 197, 115, 0.25);
+}
+
+.chatMathField:focus-within {
+  border-color: #76c573;
+  box-shadow: 0 0 0 2px rgba(118, 197, 115, 0.12);
+}
+
+/* Editor actions */
+.mathEditorActions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.mathCancelBUTT,
+.mathInsertBUTT {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 150ms ease;
+}
+
+.mathCancelBUTT {
+  border: 1px solid var(--border-color, #dedede);
+  background: transparent;
+  color: var(--text-secondary, #777);
+}
+
+.mathCancelBUTT:hover {
+  background: rgba(128, 128, 128, 0.08);
+}
+
+.mathInsertBUTT {
+  border: 1px solid #76c573;
+  background: #76c573;
+  color: #fff;
+}
+
+.mathInsertBUTT:hover:not(:disabled) {
+  border-color: #65b862;
+  background: #65b862;
+}
+
+.mathInsertBUTT:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.mathEditorError {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #cf5f5f;
+  font-size: 11px;
+}
+
+@keyframes mathPanelEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mathEditorPanel {
+    animation: none;
+  }
+}
