@@ -5,7 +5,6 @@ import Plotter from '../../features/plotter';
 function PlotPage() {
   return (
     <div className="plot-page">
-      <Navbar />
       <Plotter />
     </div>
   );
