@@ -1,2 +1,2 @@
-*.ts -linguist-detectable
-*.tsx -linguist-detectable
+*.ts linguist-vendored
+*.tsx linguist-vendored
