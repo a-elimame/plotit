@@ -17,7 +17,7 @@ Ce projet est réalisé dans le cadre du mini-projet de Programmation Web 1 à l
 
 - HTML
 - CSS
-- JavaScript
+- JavaScript(et aussi TypeScript, pour qu'on puisse corriger les erreurs au compiletime et pas runtime.)
 - React.js
 
 ## Membres de l'équipe
