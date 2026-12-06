@@ -4,7 +4,6 @@
 
 Plotit est une plateforme web qui aide les étudiants à travailler sur des problèmes mathématiques. Elle permet de faire des calculs et de visualiser des fonctions sous forme de graphiques.
 
-Ce projet est réalisé dans le cadre du mini-projet de Programmation Web 1 à la FSSM.
 
 ## Fonctionnalités prévues
 
