@@ -5,17 +5,16 @@ function Hero() {
     <div className="hero-section">
       <div className="hero-container">
         <div className="hero-left">
-          <h1>Les maths prennent vie.</h1>
+          <h1>Maths made visual.</h1>
           <p>
-            Tracez des fonctions, explorez des équations et donnez vie aux concepts mathématiques abstraits grâce à des outils interactifs simples, conçus pour les étudiants.
+            Plot functions, Explore functions and give life to abstract concepts thanks to simple tools, made for students.
           </p>
           <div className="hero-button-section">
             <button className="btn scale-animated margin-bottom-20">
-              Tracer votre première fonction →
+              Plot your first function.
             </button>
             <span>
-              Tracé de fonctions · Résolution d’équations · Outils mathématiques
-            </span>
+              Functions plotting · Chatbot help · Mathematical tools            </span>
           </div>
         </div>
 

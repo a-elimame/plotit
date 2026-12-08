@@ -591,8 +591,8 @@ function normalizeLatexVariable(variable) {
 // LaTeX bounded operators
 // ==========================================
 
-function parseLatexBoundedOperator(source, start, operator) {
-  let cursor = start + operator.length + 1;
+function parseLatexBoundedOperator(source, start, command) {
+  let cursor = start + command.length + 1;
 
   cursor = skipSpaces(source, cursor);
 
@@ -651,9 +651,9 @@ function parseLatexBoundedOperator(source, start, operator) {
 
   if (!lowerBound || !upperBound || !body) return null;
 
-  const operatorName = operator === 'product'
+  const operatorName = command === 'product' || command === 'prod'
     ? 'prod'
-    : operator;
+    : command;
 
   return {
     value: `${operatorName}(${body}, ${variable}, ${lowerBound}, ${upperBound})`,
@@ -896,7 +896,7 @@ function latexToPlotitFragment(input) {
         const parsed = parseLatexBoundedOperator(
           source,
           index,
-          command === 'sum' ? 'sum' : 'product'
+          command
         );
 
         if (parsed) {

@@ -1,0 +1,683 @@
+:root {
+  --plotit-primary: #379c37;
+  --plotit-secondary: #76c573;
+  --plotit-dark: #2f822f;
+  --plotit-deep: #248947;
+
+  --bg-base: #0b110d;
+  --bg-surface: #121b15;
+  --bg-elevated: #18251c;
+  --border-subtle: rgba(118, 197, 115, 0.18);
+  --border-strong: rgba(118, 197, 115, 0.42);
+
+  --text-primary: #f2f7f3;
+  --text-secondary: #a5b8aa;
+  --text-muted: #6f8575;
+
+  --reused-accent: #5b9bd5;
+  --reused-bg: rgba(91, 155, 213, 0.12);
+  --reused-border: rgba(91, 155, 213, 0.35);
+
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+html, body {
+  background-color: var(--bg-base);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  margin: 0;
+  padding: 0;
+}
+
+.reveal {
+  font-family: var(--font-sans);
+  font-size: 28px;
+  color: var(--text-primary);
+  background: radial-gradient(circle at 80% 15%, rgba(55, 156, 55, 0.12), transparent 45%),
+              radial-gradient(circle at 15% 85%, rgba(36, 137, 71, 0.10), transparent 40%),
+              var(--bg-base);
+}
+
+.reveal .slides section {
+  height: 100%;
+  display: flex !important;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 36px 56px;
+  box-sizing: border-box;
+  text-align: left;
+}
+
+/* Typography */
+.slide-eyebrow {
+  font-size: 0.52em;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--plotit-secondary);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.slide-eyebrow::before {
+  content: '';
+  display: inline-block;
+  width: 22px;
+  height: 2px;
+  background: var(--plotit-secondary);
+  border-radius: 2px;
+}
+
+.slide-title {
+  font-size: 1.55em !important;
+  font-weight: 800 !important;
+  line-height: 1.12 !important;
+  letter-spacing: -0.025em;
+  color: var(--text-primary) !important;
+  margin: 0 0 28px 0 !important;
+  text-transform: none !important;
+}
+
+.slide-header {
+  width: 100%;
+  margin-bottom: 12px;
+}
+
+.accent-green {
+  color: var(--plotit-secondary);
+}
+
+/* Browser / Screenshot Frames */
+.app-frame {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 40px rgba(55, 156, 55, 0.12);
+}
+
+.app-frame-bar {
+  height: 26px;
+  background: #17211a;
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  gap: 7px;
+}
+
+.dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.dot-r { background: #e36c78; }
+.dot-y { background: #d99b38; }
+.dot-g { background: #42b994; }
+
+.app-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* Slide 1: Hero */
+.hero-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 0.95fr 1.25fr;
+  gap: 44px;
+  align-items: center;
+}
+
+.hero-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.hero-logo {
+  height: 58px;
+  width: auto;
+  margin-bottom: 22px !important;
+  filter: drop-shadow(0 4px 16px rgba(118, 197, 115, 0.25));
+}
+
+.hero-title {
+  font-size: 2.35em !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.03em;
+  line-height: 1.05 !important;
+  margin: 0 0 14px 0 !important;
+  color: var(--text-primary) !important;
+}
+
+.hero-tagline {
+  font-size: 1.15em;
+  font-weight: 600;
+  color: var(--plotit-secondary);
+  margin: 0 0 34px 0;
+}
+
+.hero-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-left: 2px solid var(--plotit-primary);
+  padding-left: 14px;
+  font-size: 0.56em;
+  color: var(--text-secondary);
+}
+
+.hero-meta strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+/* Slide 2: Problem */
+.problem-stage {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 28px;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.fragmented-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.tool-chip {
+  background: var(--bg-surface);
+  border: 1px dashed rgba(255, 255, 255, 0.18);
+  border-radius: 12px;
+  padding: 18px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: transform 0.3s ease;
+}
+
+.tool-chip:nth-child(5) {
+  grid-column: span 2;
+}
+
+.tool-chip-title {
+  font-size: 0.68em;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.tool-chip-sub {
+  font-size: 0.5em;
+  color: var(--text-muted);
+}
+
+.converge-arrow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: var(--plotit-secondary);
+  font-size: 0.52em;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.unified-box {
+  background: linear-gradient(145deg, rgba(55, 156, 55, 0.18), rgba(18, 27, 21, 0.95));
+  border: 1.5px solid var(--plotit-secondary);
+  border-radius: 18px;
+  padding: 36px 32px;
+  text-align: center;
+  box-shadow: 0 20px 50px rgba(55, 156, 55, 0.15);
+}
+
+.unified-box img {
+  height: 50px;
+  margin: 0 auto 14px auto !important;
+}
+
+.unified-box h3 {
+  font-size: 1.05em !important;
+  font-weight: 800 !important;
+  color: var(--text-primary) !important;
+  margin: 0 0 10px 0 !important;
+  text-transform: none !important;
+}
+
+.unified-pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.pill {
+  font-size: 0.5em;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(118, 197, 115, 0.15);
+  border: 1px solid rgba(118, 197, 115, 0.35);
+  color: var(--plotit-secondary);
+}
+
+/* Slide 3: 5 Features Showcase */
+.features-bento {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 16px;
+}
+
+.feature-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+}
+
+.feature-card.span-2 { grid-column: span 2; }
+.feature-card.span-3 { grid-column: span 3; }
+
+.feature-thumb {
+  width: 100%;
+  height: 158px;
+  overflow: hidden;
+  background: #0f1612;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.feature-card.span-3 .feature-thumb {
+  height: 185px;
+}
+
+.feature-thumb img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover;
+  object-position: top center;
+  margin: 0 !important;
+}
+
+.feature-label {
+  padding: 10px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.feature-name {
+  font-size: 0.62em;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.feature-tag {
+  font-size: 0.46em;
+  font-weight: 600;
+  color: var(--plotit-secondary);
+  background: rgba(118, 197, 115, 0.12);
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+
+/* Slide 4: Architecture */
+.arch-container {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.arch-svg {
+  width: 100%;
+  max-width: 1120px;
+  height: auto;
+}
+
+/* Slide 5: Engine Contribution */
+.engine-pillars {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.pillar-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  padding: 12px 16px;
+}
+
+.pillar-card h4 {
+  font-size: 0.66em !important;
+  font-weight: 700 !important;
+  color: var(--plotit-secondary) !important;
+  margin: 0 0 4px 0 !important;
+  text-transform: none !important;
+}
+
+.pillar-card p {
+  font-size: 0.48em;
+  color: var(--text-secondary);
+  margin: 0;
+  line-height: 1.35;
+}
+
+.pipeline-box {
+  width: 100%;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  padding: 18px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pipe-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.pipe-stage {
+  min-width: 125px;
+  font-size: 0.5em;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--plotit-secondary);
+  background: rgba(55, 156, 55, 0.15);
+  border: 1px solid var(--border-strong);
+  padding: 6px 10px;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.expr-code {
+  font-family: var(--font-mono);
+  font-size: 0.72em;
+  font-weight: 600;
+  color: #ffffff;
+  background: #0d1410;
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.token-stream {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.tok {
+  font-family: var(--font-mono);
+  font-size: 0.44em;
+  background: #17231b;
+  border: 1px solid rgba(118, 197, 115, 0.28);
+  border-radius: 6px;
+  padding: 4px 7px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.tok-type {
+  color: var(--plotit-secondary);
+  font-weight: 700;
+}
+
+.tok-val {
+  color: #fff;
+}
+
+.tok.tok-highlight {
+  border-color: #76c573;
+  background: rgba(55, 156, 55, 0.25);
+  box-shadow: 0 0 12px rgba(118, 197, 115, 0.25);
+}
+
+.parse-tree-wrap {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.tree-legend {
+  font-size: 0.48em;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  max-width: 240px;
+}
+
+.tree-legend code {
+  font-family: var(--font-mono);
+  color: var(--plotit-secondary);
+  background: rgba(118, 197, 115, 0.1);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+/* Slide 6: Integration */
+.integration-legend {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.legend-badges {
+  display: flex;
+  gap: 16px;
+  font-size: 0.52em;
+  font-weight: 600;
+}
+
+.badge-ours {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--plotit-secondary);
+  background: rgba(55, 156, 55, 0.14);
+  border: 1px solid var(--border-strong);
+  padding: 6px 14px;
+  border-radius: 999px;
+}
+
+.badge-reused {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--reused-accent);
+  background: var(--reused-bg);
+  border: 1px solid var(--reused-border);
+  padding: 6px 14px;
+  border-radius: 999px;
+}
+
+/* Slide 7: Chatbot */
+.chatbot-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1.05fr 1.15fr;
+  gap: 32px;
+  align-items: center;
+}
+
+.chatbot-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+/* Slide 8: Live Demo */
+.demo-slide {
+  text-align: center !important;
+  align-items: center !important;
+}
+
+.demo-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.58em;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--plotit-secondary);
+  background: rgba(55, 156, 55, 0.15);
+  border: 1px solid var(--plotit-secondary);
+  padding: 8px 20px;
+  border-radius: 999px;
+  margin-bottom: 20px;
+}
+
+.pulse-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--plotit-secondary);
+  animation: pulse 1.8s infinite;
+}
+
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(118, 197, 115, 0.7); }
+  70% { box-shadow: 0 0 0 12px rgba(118, 197, 115, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(118, 197, 115, 0); }
+}
+
+.demo-steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  width: 100%;
+  max-width: 960px;
+  margin-top: 26px;
+}
+
+.demo-step-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  padding: 24px 20px;
+  text-align: left;
+}
+
+.demo-step-num {
+  font-family: var(--font-mono);
+  font-size: 0.56em;
+  font-weight: 700;
+  color: var(--plotit-secondary);
+  margin-bottom: 8px;
+}
+
+.demo-step-title {
+  font-size: 0.8em;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 6px;
+}
+
+.demo-step-sub {
+  font-size: 0.52em;
+  color: var(--text-secondary);
+}
+
+/* Slide 9: Conclusion */
+.conclusion-wrap {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.takeaways {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  width: 100%;
+  max-width: 980px;
+  margin: 26px 0 38px 0;
+}
+
+.takeaway-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  padding: 22px 18px;
+  text-align: left;
+}
+
+.takeaway-card h4 {
+  font-size: 0.72em !important;
+  font-weight: 700 !important;
+  color: var(--plotit-secondary) !important;
+  margin: 0 0 6px 0 !important;
+  text-transform: none !important;
+}
+
+.takeaway-card p {
+  font-size: 0.52em;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.thank-you {
+  font-size: 1.45em;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  margin-bottom: 10px;
+}
+
+.team-footer {
+  font-size: 0.54em;
+  color: var(--text-muted);
+}
+
+/* Reveal overrides */
+.reveal .progress {
+  color: var(--plotit-secondary);
+  height: 4px;
+}
+
+.reveal .controls {
+  color: var(--plotit-secondary);
+}
+
+.reveal .slide-number {
+  background: rgba(18, 27, 21, 0.85);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border-subtle);
+}

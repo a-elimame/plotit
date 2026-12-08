@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Plotit — Les maths, rendues visuelles.</title>
+
+    <link rel="stylesheet" href="vendor/reveal/reset.css" />
+    <link rel="stylesheet" href="vendor/reveal/reveal.css" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+
+  <body>
+    <div class="reveal">
+      <div class="slides">
+
+        <!-- =====================================================
+             SLIDE 1: INTRODUCTION (20s)
+        ====================================================== -->
+        <section>
+          <div class="hero-grid">
+            <div class="hero-brand">
+              <img src="assets/plotit-logo.png" alt="Logo Plotit" class="hero-logo" />
+              <h1 class="hero-title">Plotit</h1>
+              <p class="hero-tagline">Les maths, rendues visuelles.</p>
+              <div class="hero-meta">
+                <strong>Soutenance de Projet Universitaire</strong>
+                <span>Youssef Harbach · El Houcine Lahmidi · Abdessamad El Imame</span>
+              </div>
+            </div>
+
+            <div class="app-frame">
+              <div class="app-frame-bar">
+                <span class="dot dot-r"></span>
+                <span class="dot dot-y"></span>
+                <span class="dot dot-g"></span>
+              </div>
+              <img src="assets/screenshots/home.png" alt="Interface d'accueil Plotit" />
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             SLIDE 2: LE PROBLÈME (50s)
+        ====================================================== -->
+        <section>
+          <div class="slide-header">
+            <div class="slide-eyebrow">Le Problème</div>
+            <h2 class="slide-title">Des Outils Mathématiques Fragmentés</h2>
+          </div>
+
+          <div class="problem-stage">
+            <div class="fragmented-grid">
+              <div class="tool-chip">
+                <span class="tool-chip-title">Calculatrice Scientifique</span>
+                <span class="tool-chip-sub">Calcul numérique isolé</span>
+              </div>
+              <div class="tool-chip">
+                <span class="tool-chip-title">Logiciel de Tracés</span>
+                <span class="tool-chip-sub">Syntaxe &amp; interface séparées</span>
+              </div>
+              <div class="tool-chip">
+                <span class="tool-chip-title">Équations &amp; Calcul</span>
+                <span class="tool-chip-sub">Outils symboliques ailleurs</span>
+              </div>
+              <div class="tool-chip">
+                <span class="tool-chip-title">Convertisseur d'Unités</span>
+                <span class="tool-chip-sub">Onglets web externes</span>
+              </div>
+              <div class="tool-chip">
+                <span class="tool-chip-title">Assistance IA</span>
+                <span class="tool-chip-sub">Sans saisie mathématique native</span>
+              </div>
+            </div>
+
+            <div class="converge-arrow fragment" data-fragment-index="1">
+              <svg width="64" height="36" viewBox="0 0 64 36" fill="none">
+                <path d="M4 18H56M56 18L43 6M56 18L43 30" stroke="#76c573" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>Unifier</span>
+            </div>
+
+            <div class="unified-box fragment" data-fragment-index="1">
+              <img src="assets/plotit-logo.png" alt="Plotit" />
+              <h3>Un Seul Espace Unifié</h3>
+              <div class="unified-pills">
+                <span class="pill">Calculer</span>
+                <span class="pill">Tracer</span>
+                <span class="pill">Dériver</span>
+                <span class="pill">Convertir</span>
+                <span class="pill">Demander à l'IA</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             SLIDE 3: UNE APPLICATION UNIFIÉE (1 min)
+        ====================================================== -->
+        <section>
+          <div class="slide-header">
+            <div class="slide-eyebrow">La Solution</div>
+            <h2 class="slide-title">Cinq Outils Intégrés, Une Interface</h2>
+          </div>
+
+          <div class="features-bento">
+            <div class="feature-card span-2 fragment fade-up" data-fragment-index="1">
+              <div class="feature-thumb">
+                <img src="assets/screenshots/calculator.png" alt="Calculatrice Scientifique" />
+              </div>
+              <div class="feature-label">
+                <span class="feature-name">Calculatrice</span>
+                <span class="feature-tag">DEG / RAD</span>
+              </div>
+            </div>
+
+            <div class="feature-card span-2 fragment fade-up" data-fragment-index="2">
+              <div class="feature-thumb">
+                <img src="assets/screenshots/plot.png" alt="Tracés de Fonctions" />
+              </div>
+              <div class="feature-label">
+                <span class="feature-name">Graphes</span>
+                <span class="feature-tag">2D Temps réel</span>
+              </div>
+            </div>
+
+            <div class="feature-card span-2 fragment fade-up" data-fragment-index="3">
+              <div class="feature-thumb">
+                <img src="assets/screenshots/plot.png" alt="Équations et Calcul" style="object-position: left top;" />
+              </div>
+              <div class="feature-label">
+                <span class="feature-name">Équations &amp; Calcul</span>
+                <span class="feature-tag">diff · integrate</span>
+              </div>
+            </div>
+
+            <div class="feature-card span-3 fragment fade-up" data-fragment-index="4">
+              <div class="feature-thumb">
+                <img src="assets/screenshots/converter.png" alt="Convertisseur d'Unités" />
+              </div>
+              <div class="feature-label">
+                <span class="feature-name">Convertisseur d'Unités</span>
+                <span class="feature-tag">10 Catégories</span>
+              </div>
+            </div>
+
+            <div class="feature-card span-3 fragment fade-up" data-fragment-index="5">
+              <div class="feature-thumb">
+                <img src="assets/screenshots/chatbot.png" alt="Chatbot IA Gemini" />
+              </div>
+              <div class="feature-label">
+                <span class="feature-name">Chatbot IA</span>
+                <span class="feature-tag">Gemini + KaTeX</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             SLIDE 4: ARCHITECTURE TECHNIQUE (1 min)
+        ====================================================== -->
+        <section>
+          <div class="slide-header">
+            <div class="slide-eyebrow">Conception Système</div>
+            <h2 class="slide-title">Architecture Technique</h2>
+          </div>
+
+          <div class="arch-container">
+            <svg class="arch-svg" viewBox="0 0 1120 460" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Frontend Layer -->
+              <rect x="20" y="20" width="1080" height="175" rx="16" fill="#121b15" stroke="rgba(118,197,115,0.4)" stroke-width="1.5"/>
+              <text x="46" y="54" fill="#76c573" font-size="14" font-weight="700" letter-spacing="2">FRONTEND · REACT + VITE + MATHLIVE + KATEX</text>
+
+              <rect x="46" y="76" width="186" height="92" rx="10" fill="#18251c" stroke="rgba(118,197,115,0.28)"/>
+              <text x="139" y="116" text-anchor="middle" fill="#f2f7f3" font-size="17" font-weight="700">Accueil</text>
+              <text x="139" y="142" text-anchor="middle" fill="#a5b8aa" font-size="13">Navigation &amp; Aperçu</text>
+
+              <rect x="256" y="76" width="186" height="92" rx="10" fill="#18251c" stroke="rgba(118,197,115,0.28)"/>
+              <text x="349" y="116" text-anchor="middle" fill="#f2f7f3" font-size="17" font-weight="700">Calculatrice</text>
+              <text x="349" y="142" text-anchor="middle" fill="#a5b8aa" font-size="13">Clavier MathLive</text>
+
+              <rect x="466" y="76" width="186" height="92" rx="10" fill="#18251c" stroke="rgba(118,197,115,0.28)"/>
+              <text x="559" y="116" text-anchor="middle" fill="#f2f7f3" font-size="17" font-weight="700">Traceur</text>
+              <text x="559" y="142" text-anchor="middle" fill="#a5b8aa" font-size="13">Canvas + Curseurs</text>
+
+              <rect x="676" y="76" width="186" height="92" rx="10" fill="#18251c" stroke="rgba(118,197,115,0.28)"/>
+              <text x="769" y="116" text-anchor="middle" fill="#f2f7f3" font-size="17" font-weight="700">Convertisseur</text>
+              <text x="769" y="142" text-anchor="middle" fill="#a5b8aa" font-size="13">Règles JSON</text>
+
+              <rect x="886" y="76" width="188" height="92" rx="10" fill="#18251c" stroke="rgba(118,197,115,0.45)"/>
+              <text x="980" y="116" text-anchor="middle" fill="#f2f7f3" font-size="17" font-weight="700">Interface Chatbot</text>
+              <text x="980" y="142" text-anchor="middle" fill="#a5b8aa" font-size="13">Markdown + KaTeX</text>
+
+              <!-- Arrows Down -->
+              <path d="M454 195V252" stroke="#76c573" stroke-width="2.5" stroke-dasharray="5 4"/>
+              <polygon points="454,260 448,248 460,248" fill="#76c573"/>
+
+              <path d="M980 195V252" stroke="#76c573" stroke-width="2.5" stroke-dasharray="5 4"/>
+              <polygon points="980,260 974,248 986,248" fill="#76c573"/>
+
+              <!-- Math Engine (Client-side) -->
+              <rect x="20" y="264" width="760" height="170" rx="16" fill="#121b15" stroke="#379c37" stroke-width="2"/>
+              <text x="46" y="298" fill="#76c573" font-size="14" font-weight="700" letter-spacing="2">MOTEUR MATHÉMATIQUE CLIENT · TYPESCRIPT</text>
+
+              <rect x="46" y="320" width="150" height="86" rx="10" fill="rgba(55,156,55,0.18)" stroke="#76c573"/>
+              <text x="121" y="357" text-anchor="middle" fill="#f2f7f3" font-size="16" font-weight="700">Lexer</text>
+              <text x="121" y="381" text-anchor="middle" fill="#76c573" font-size="12">Lexèmes</text>
+
+              <path d="M202 363H226" stroke="#76c573" stroke-width="2"/>
+              <polygon points="232,363 223,358 223,368" fill="#76c573"/>
+
+              <rect x="234" y="320" width="174" height="86" rx="10" fill="rgba(55,156,55,0.18)" stroke="#76c573"/>
+              <text x="321" y="357" text-anchor="middle" fill="#f2f7f3" font-size="16" font-weight="700">Parseur Earley</text>
+              <text x="321" y="381" text-anchor="middle" fill="#76c573" font-size="12">+ MATH_GRAMMAR</text>
+
+              <path d="M414 363H438" stroke="#76c573" stroke-width="2"/>
+              <polygon points="444,363 435,358 435,368" fill="#76c573"/>
+
+              <rect x="446" y="320" width="146" height="86" rx="10" fill="rgba(91,155,213,0.12)" stroke="rgba(91,155,213,0.45)"/>
+              <text x="519" y="357" text-anchor="middle" fill="#f2f7f3" font-size="16" font-weight="700">Compilateur</text>
+              <text x="519" y="381" text-anchor="middle" fill="#8bb9e6" font-size="12">AST &amp; Sémantique</text>
+
+              <path d="M598 363H622" stroke="#8bb9e6" stroke-width="2"/>
+              <polygon points="628,363 619,358 619,368" fill="#8bb9e6"/>
+
+              <rect x="630" y="320" width="128" height="86" rx="10" fill="rgba(91,155,213,0.12)" stroke="rgba(91,155,213,0.45)"/>
+              <text x="694" y="357" text-anchor="middle" fill="#f2f7f3" font-size="16" font-weight="700">Évaluateur</text>
+              <text x="694" y="381" text-anchor="middle" fill="#8bb9e6" font-size="12">Workspace</text>
+
+              <!-- Backend -->
+              <rect x="816" y="264" width="284" height="170" rx="16" fill="#121b15" stroke="rgba(118,197,115,0.4)" stroke-width="1.5"/>
+              <text x="840" y="298" fill="#76c573" font-size="14" font-weight="700" letter-spacing="2">BACKEND · NODE</text>
+
+              <rect x="840" y="320" width="236" height="44" rx="8" fill="#18251c" stroke="rgba(118,197,115,0.3)"/>
+              <text x="958" y="347" text-anchor="middle" fill="#f2f7f3" font-size="15" font-weight="700">Express.js · POST /api/chat</text>
+
+              <path d="M958 366V384" stroke="#76c573" stroke-width="2"/>
+              <polygon points="958,390 953,381 963,381" fill="#76c573"/>
+
+              <rect x="840" y="392" width="236" height="30" rx="8" fill="rgba(55,156,55,0.18)" stroke="#76c573"/>
+              <text x="958" y="412" text-anchor="middle" fill="#76c573" font-size="14" font-weight="700">API Google Gemini</text>
+            </svg>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             SLIDE 5: CONTRIBUTION MOTEUR MATHÉMATIQUE (2 min)
+        ====================================================== -->
+        <section>
+          <div class="slide-header">
+            <div class="slide-eyebrow">Contribution Originale</div>
+            <h2 class="slide-title">Grammaire, Lexer &amp; Parseur Earley</h2>
+          </div>
+
+          <div class="engine-pillars">
+            <div class="pillar-card">
+              <h4>1. Grammaire (MATH_GRAMMAR)</h4>
+              <p>Règles hors-contexte : précédence, instructions, calcul &amp; conditions</p>
+            </div>
+            <div class="pillar-card">
+              <h4>2. Lexer (Maximal Munch)</h4>
+              <p>Analyseur regex le plus long avec priorité <code style="color:#76c573">priorTo</code></p>
+            </div>
+            <div class="pillar-card">
+              <h4>3. Parseur Earley</h4>
+              <p>Predictor, Scanner &amp; Completer construisant l'arbre syntaxique</p>
+            </div>
+          </div>
+
+          <div class="pipeline-box">
+            <!-- Step 1: Input -->
+            <div class="pipe-row fragment" data-fragment-index="1">
+              <div class="pipe-stage">1 · Entrée</div>
+              <div class="expr-code">2*x + diff(x^3, x)</div>
+            </div>
+
+            <!-- Step 2: Tokens -->
+            <div class="pipe-row fragment" data-fragment-index="2">
+              <div class="pipe-stage">2 · Lexer</div>
+              <div class="token-stream">
+                <span class="tok"><span class="tok-type">NUM</span><span class="tok-val">2</span></span>
+                <span class="tok"><span class="tok-type">MUL</span><span class="tok-val">*</span></span>
+                <span class="tok"><span class="tok-type">ID</span><span class="tok-val">x</span></span>
+                <span class="tok"><span class="tok-type">PLUS</span><span class="tok-val">+</span></span>
+                <span class="tok tok-highlight"><span class="tok-type">DIFF</span><span class="tok-val">diff</span></span>
+                <span class="tok"><span class="tok-type">LPAREN</span><span class="tok-val">(</span></span>
+                <span class="tok"><span class="tok-type">ID</span><span class="tok-val">x</span></span>
+                <span class="tok"><span class="tok-type">POW</span><span class="tok-val">^</span></span>
+                <span class="tok"><span class="tok-type">NUM</span><span class="tok-val">3</span></span>
+                <span class="tok"><span class="tok-type">COMMA</span><span class="tok-val">,</span></span>
+                <span class="tok"><span class="tok-type">ID</span><span class="tok-val">x</span></span>
+                <span class="tok"><span class="tok-type">RPAREN</span><span class="tok-val">)</span></span>
+                <span class="tok"><span class="tok-type">EOF</span></span>
+              </div>
+            </div>
+
+            <!-- Step 3: Parse Tree -->
+            <div class="pipe-row fragment" data-fragment-index="3">
+              <div class="pipe-stage">3 · Parseur</div>
+              <div class="parse-tree-wrap">
+                <svg width="690" height="195" viewBox="0 0 690 195" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <!-- Edges -->
+                  <line x1="345" y1="26" x2="345" y2="52" stroke="#6f8575" stroke-width="1.8"/>
+                  <line x1="345" y1="74" x2="185" y2="108" stroke="#76c573" stroke-width="1.8"/>
+                  <line x1="345" y1="74" x2="345" y2="108" stroke="#6f8575" stroke-width="1.8"/>
+                  <line x1="345" y1="74" x2="525" y2="108" stroke="#76c573" stroke-width="1.8"/>
+
+                  <line x1="185" y1="130" x2="95" y2="164" stroke="#6f8575" stroke-width="1.5"/>
+                  <line x1="185" y1="130" x2="185" y2="164" stroke="#6f8575" stroke-width="1.5"/>
+                  <line x1="185" y1="130" x2="265" y2="164" stroke="#6f8575" stroke-width="1.5"/>
+
+                  <line x1="525" y1="130" x2="430" y2="164" stroke="#76c573" stroke-width="1.5"/>
+                  <line x1="525" y1="130" x2="535" y2="164" stroke="#6f8575" stroke-width="1.5"/>
+                  <line x1="525" y1="130" x2="630" y2="164" stroke="#6f8575" stroke-width="1.5"/>
+
+                  <!-- Nodes -->
+                  <rect x="268" y="4" width="154" height="24" rx="6" fill="#18251c" stroke="#76c573"/>
+                  <text x="345" y="20" text-anchor="middle" fill="#f2f7f3" font-size="12" font-weight="700">START → EXPRESSION</text>
+
+                  <rect x="285" y="52" width="120" height="24" rx="6" fill="#18251c" stroke="#76c573"/>
+                  <text x="345" y="68" text-anchor="middle" fill="#76c573" font-size="12" font-weight="700">ADDITIVE</text>
+
+                  <rect x="115" y="108" width="140" height="24" rx="6" fill="#18251c" stroke="rgba(118,197,115,0.45)"/>
+                  <text x="185" y="124" text-anchor="middle" fill="#f2f7f3" font-size="12" font-weight="600">MULTIPLICATIVE</text>
+
+                  <rect x="315" y="108" width="60" height="24" rx="6" fill="#17231b" stroke="rgba(255,255,255,0.2)"/>
+                  <text x="345" y="124" text-anchor="middle" fill="#f2f7f3" font-size="12" font-family="monospace">PLUS(+)</text>
+
+                  <rect x="448" y="108" width="154" height="24" rx="6" fill="rgba(55,156,55,0.22)" stroke="#76c573"/>
+                  <text x="525" y="124" text-anchor="middle" fill="#76c573" font-size="12" font-weight="700">DIFFERENTIATION</text>
+
+                  <!-- Leaves -->
+                  <rect x="63" y="164" width="64" height="24" rx="5" fill="#0d1410" stroke="rgba(255,255,255,0.18)"/>
+                  <text x="95" y="180" text-anchor="middle" fill="#a5b8aa" font-size="11" font-family="monospace">NUM(2)</text>
+
+                  <rect x="155" y="164" width="60" height="24" rx="5" fill="#0d1410" stroke="rgba(255,255,255,0.18)"/>
+                  <text x="185" y="180" text-anchor="middle" fill="#a5b8aa" font-size="11" font-family="monospace">MUL(*)</text>
+
+                  <rect x="235" y="164" width="60" height="24" rx="5" fill="#0d1410" stroke="rgba(255,255,255,0.18)"/>
+                  <text x="265" y="180" text-anchor="middle" fill="#a5b8aa" font-size="11" font-family="monospace">ID(x)</text>
+
+                  <rect x="392" y="164" width="76" height="24" rx="5" fill="rgba(55,156,55,0.2)" stroke="#76c573"/>
+                  <text x="430" y="180" text-anchor="middle" fill="#76c573" font-size="11" font-family="monospace">DIFF(diff)</text>
+
+                  <rect x="490" y="164" width="90" height="24" rx="5" fill="#0d1410" stroke="rgba(255,255,255,0.18)"/>
+                  <text x="535" y="180" text-anchor="middle" fill="#a5b8aa" font-size="11" font-family="monospace">POWER(x^3)</text>
+
+                  <rect x="600" y="164" width="60" height="24" rx="5" fill="#0d1410" stroke="rgba(255,255,255,0.18)"/>
+                  <text x="630" y="180" text-anchor="middle" fill="#a5b8aa" font-size="11" font-family="monospace">ID(x)</text>
+                </svg>
+
+                <div class="tree-legend">
+                  <div><code>DIFF</code> prime sur <code>ID</code> via <code>priorTo</code></div>
+                  <div style="margin-top:6px;">Précédence grammaticale : <code>^</code> → <code>*</code> → <code>+</code></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             SLIDE 6: INTÉGRATION AVEC LE MOTEUR EXISTANT (45s)
+        ====================================================== -->
+        <section>
+          <div class="slide-header">
+            <div class="slide-eyebrow">Intégration Logicielle</div>
+            <h2 class="slide-title">Connexion de Notre Front-End au Moteur</h2>
+          </div>
+
+          <div class="integration-legend">
+            <div class="legend-badges">
+              <span class="badge-ours">● Notre Travail Original</span>
+              <span class="badge-reused">● Composants Réutilisés</span>
+            </div>
+          </div>
+
+          <div class="arch-container">
+            <svg class="arch-svg" viewBox="0 0 1120 350" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Zone 1: Ours -->
+              <rect x="16" y="24" width="464" height="270" rx="18" fill="rgba(55,156,55,0.08)" stroke="#76c573" stroke-width="2"/>
+              <text x="42" y="58" fill="#76c573" font-size="14" font-weight="700" letter-spacing="1.8">DÉVELOPPÉ PAR NOTRE ÉQUIPE</text>
+
+              <rect x="40" y="90" width="124" height="90" rx="12" fill="#121b15" stroke="#76c573"/>
+              <text x="102" y="130" text-anchor="middle" fill="#f2f7f3" font-size="16" font-weight="700">Lexer</text>
+              <text x="102" y="155" text-anchor="middle" fill="#a5b8aa" font-size="12">TokenDef.ts</text>
+
+              <path d="M168 135H194" stroke="#76c573" stroke-width="2.5"/>
+              <polygon points="200,135 191,130 191,140" fill="#76c573"/>
+
+              <rect x="202" y="90" width="142" height="90" rx="12" fill="#121b15" stroke="#76c573"/>
+              <text x="273" y="128" text-anchor="middle" fill="#f2f7f3" font-size="16" font-weight="700">Parseur Earley</text>
+              <text x="273" y="154" text-anchor="middle" fill="#a5b8aa" font-size="12">Grammar.ts</text>
+
+              <path d="M348 135H372" stroke="#76c573" stroke-width="2.5"/>
+              <polygon points="378,135 369,130 369,140" fill="#76c573"/>
+
+              <rect x="380" y="90" width="78" height="90" rx="12" fill="#18251c" stroke="#76c573"/>
+              <text x="419" y="130" text-anchor="middle" fill="#76c573" font-size="15" font-weight="700">Arbre</text>
+              <text x="419" y="152" text-anchor="middle" fill="#76c573" font-size="15" font-weight="700">Syntax.</text>
+
+              <text x="248" y="250" text-anchor="middle" fill="#a5b8aa" font-size="13">Validation syntaxique &amp; arbre concret</text>
+
+              <!-- Bridge -->
+              <path d="M484 135H524" stroke="#f2f7f3" stroke-width="2.5"/>
+              <polygon points="530,135 521,130 521,140" fill="#f2f7f3"/>
+
+              <rect x="532" y="90" width="128" height="90" rx="12" fill="#18251c" stroke="#f2f7f3" stroke-dasharray="4 3"/>
+              <text x="596" y="128" text-anchor="middle" fill="#f2f7f3" font-size="15" font-weight="700">TreeToAST</text>
+              <text x="596" y="152" text-anchor="middle" fill="#a5b8aa" font-size="12">Pont Adaptateur</text>
+
+              <path d="M664 135H698" stroke="#5b9bd5" stroke-width="2.5"/>
+              <polygon points="704,135 695,130 695,140" fill="#5b9bd5"/>
+
+              <!-- Zone 2: Reused -->
+              <rect x="706" y="24" width="398" height="270" rx="18" fill="rgba(91,155,213,0.08)" stroke="rgba(91,155,213,0.45)" stroke-width="2"/>
+              <text x="730" y="58" fill="#5b9bd5" font-size="14" font-weight="700" letter-spacing="1.8">COMPOSANTS DU MOTEUR RÉUTILISÉS</text>
+
+              <rect x="730" y="90" width="166" height="90" rx="12" fill="#121b15" stroke="rgba(91,155,213,0.45)"/>
+              <text x="813" y="124" text-anchor="middle" fill="#f2f7f3" font-size="15" font-weight="700">SemanticAnalyzer</text>
+              <text x="813" y="150" text-anchor="middle" fill="#8bb9e6" font-size="12">&amp; Workspace</text>
+
+              <path d="M900 135H924" stroke="#5b9bd5" stroke-width="2.5"/>
+              <polygon points="930,135 921,130 921,140" fill="#5b9bd5"/>
+
+              <rect x="932" y="90" width="148" height="90" rx="12" fill="#121b15" stroke="rgba(91,155,213,0.45)"/>
+              <text x="1006" y="124" text-anchor="middle" fill="#f2f7f3" font-size="15" font-weight="700">Evaluator</text>
+              <text x="1006" y="150" text-anchor="middle" fill="#8bb9e6" font-size="12">&amp; Builtins</text>
+
+              <text x="905" y="250" text-anchor="middle" fill="#a5b8aa" font-size="13">Table des symboles, paramètres &amp; exécution</text>
+            </svg>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             SLIDE 7: CHATBOT IA (1 min)
+        ====================================================== -->
+        <section>
+          <div class="slide-header">
+            <div class="slide-eyebrow">Assistance IA</div>
+            <h2 class="slide-title">Chatbot Mathématique propulsé par Gemini</h2>
+          </div>
+
+          <div class="chatbot-grid">
+            <div>
+              <svg width="100%" viewBox="0 0 460 360" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="20" y="12" width="420" height="60" rx="12" fill="#121b15" stroke="rgba(118,197,115,0.35)"/>
+                <text x="230" y="40" text-anchor="middle" fill="#f2f7f3" font-size="16" font-weight="700">Utilisateur</text>
+                <text x="230" y="59" text-anchor="middle" fill="#a5b8aa" font-size="12">Texte ou expression MathLive Σ</text>
+
+                <path d="M230 74V102" stroke="#76c573" stroke-width="2.2"/>
+                <polygon points="230,108 225,99 235,99" fill="#76c573"/>
+
+                <rect x="20" y="110" width="420" height="60" rx="12" fill="#18251c" stroke="#76c573"/>
+                <text x="230" y="138" text-anchor="middle" fill="#f2f7f3" font-size="16" font-weight="700">Frontend Plotit (React)</text>
+                <text x="230" y="157" text-anchor="middle" fill="#76c573" font-size="12">POST /api/chat</text>
+
+                <path d="M230 172V200" stroke="#76c573" stroke-width="2.2"/>
+                <polygon points="230,206 225,197 235,197" fill="#76c573"/>
+
+                <rect x="20" y="208" width="420" height="60" rx="12" fill="#121b15" stroke="rgba(118,197,115,0.45)"/>
+                <text x="230" y="236" text-anchor="middle" fill="#f2f7f3" font-size="16" font-weight="700">Backend Express.js</text>
+                <text x="230" y="255" text-anchor="middle" fill="#a5b8aa" font-size="12">Proxy serveur sécurisé &amp; gestion d'erreurs</text>
+
+                <path d="M230 270V298" stroke="#76c573" stroke-width="2.2"/>
+                <polygon points="230,304 225,295 235,295" fill="#76c573"/>
+
+                <rect x="20" y="306" width="420" height="46" rx="12" fill="rgba(55,156,55,0.2)" stroke="#76c573"/>
+                <text x="230" y="335" text-anchor="middle" fill="#76c573" font-size="16" font-weight="700">API Gemini → Réponse KaTeX</text>
+              </svg>
+
+              <div class="chatbot-pills">
+                <span class="pill">Saisie MathLive Σ</span>
+                <span class="pill">Express.js</span>
+                <span class="pill">Remark-Math + KaTeX</span>
+              </div>
+            </div>
+
+            <div class="app-frame">
+              <div class="app-frame-bar">
+                <span class="dot dot-r"></span>
+                <span class="dot dot-y"></span>
+                <span class="dot dot-g"></span>
+              </div>
+              <img src="assets/screenshots/chatbot.png" alt="Chatbot IA Plotit" />
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             SLIDE 8: DÉMONSTRATION EN DIRECT (2 min 30s)
+        ====================================================== -->
+        <section class="demo-slide">
+          <div class="demo-badge">
+            <span class="pulse-dot"></span>
+            Application en Direct
+          </div>
+          <h2 class="slide-title" style="margin-bottom: 10px !important;">Démonstration en Direct</h2>
+          <p style="font-size: 0.72em; color: var(--plotit-secondary); font-weight: 600; margin: 0;">
+            Passage vers Plotit →
+          </p>
+
+          <div class="demo-steps">
+            <div class="demo-step-card fragment" data-fragment-index="1">
+              <div class="demo-step-num">01</div>
+              <div class="demo-step-title">Calculatrice</div>
+              <div class="demo-step-sub">Évaluation d'expressions scientifiques</div>
+            </div>
+
+            <div class="demo-step-card fragment" data-fragment-index="2">
+              <div class="demo-step-num">02</div>
+              <div class="demo-step-title">Traceur &amp; Calcul</div>
+              <div class="demo-step-sub">Courbes, <code style="color:#76c573">diff(...)</code> &amp; curseurs</div>
+            </div>
+
+            <div class="demo-step-card fragment" data-fragment-index="3">
+              <div class="demo-step-num">03</div>
+              <div class="demo-step-title">Chatbot IA</div>
+              <div class="demo-step-sub">Assistance mathématique formatée</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             SLIDE 9: CONCLUSION (35s)
+        ====================================================== -->
+        <section>
+          <div class="conclusion-wrap">
+            <img src="assets/plotit-logo.png" alt="Plotit" style="height: 52px; margin-bottom: 14px !important;" />
+            <h2 class="slide-title" style="margin-bottom: 6px !important;">Plotit — <span class="accent-green">Les maths, rendues visuelles.</span></h2>
+
+            <div class="takeaways">
+              <div class="takeaway-card">
+                <h4>Expérience Unifiée</h4>
+                <p>5 outils mathématiques dans une application React</p>
+              </div>
+              <div class="takeaway-card">
+                <h4>Moteur Front-End Dédié</h4>
+                <p>Grammaire, Lexer &amp; Parseur Earley en TypeScript</p>
+              </div>
+              <div class="takeaway-card">
+                <h4>Intégration Maîtrisée</h4>
+                <p>Pont AST modulaire + assistant Express.js &amp; Gemini</p>
+              </div>
+            </div>
+
+            <div class="thank-you">Merci · Des questions ?</div>
+            <div class="team-footer">Youssef Harbach · El Houcine Lahmidi · Abdessamad El Imame</div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+    <script src="vendor/reveal/reveal.js"></script>
+    <script>
+      Reveal.initialize({
+        width: 1280,
+        height: 720,
+        margin: 0.04,
+        hash: true,
+        controls: true,
+        progress: true,
+        slideNumber: 'c/t',
+        transition: 'fade',
+        transitionSpeed: 'fast',
+        center: false,
+      });
+    </script>
+  </body>
+</html>

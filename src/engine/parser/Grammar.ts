@@ -46,7 +46,7 @@ export const MATH_GRAMMAR: Rule[] = [
     T('LPAREN'),
     V('PARAMETER_LIST'),
     T('RPAREN'),
-    T('EQUALS'),
+    T('ASSIGN'),
     V('EXPRESSION'),
   ]),
 
