@@ -1,6 +1,11 @@
+import { useNavigate } from 'react-router-dom';
+
+
 import './Hero.css';
 
 function Hero() {
+
+  const navigate = useNavigate();
   return (
     <div className="hero-section">
       <div className="hero-container">
