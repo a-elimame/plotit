@@ -10,7 +10,7 @@ function Hero() {
             Plot functions, Explore functions and give life to abstract concepts thanks to simple tools, made for students.
           </p>
           <div className="hero-button-section">
-            <button className="btn scale-animated margin-bottom-20">
+            <button onClick={() => { navigate('/plot') }} className="btn scale-animated margin-bottom-20">
               Plot your first function.
             </button>
             <span>
